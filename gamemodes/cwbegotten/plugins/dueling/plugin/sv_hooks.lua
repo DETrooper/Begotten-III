@@ -182,6 +182,15 @@ function cwDueling:PlayerExitedDuel(player)
 		Clockwork.player:SetRagdollState(player, RAGDOLL_NONE);
 	end
 	
+	-- Leave the duel with full stamina and stability instead of whatever the fight left behind.
+	if player.SetStamina and player.GetMaxStamina then
+		player:SetStamina(player:GetMaxStamina());
+	end
+	
+	if player.GiveStability then
+		player:GiveStability(player.GetMaxStability and player:GetMaxStability() or 100);
+	end
+	
 	local duelData = player.duelData;
 
 	if duelData then

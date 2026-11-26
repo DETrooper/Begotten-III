@@ -213,7 +213,8 @@ function COMMAND:OnRun(player, arguments)
 		return false;
 	end
 
-	if (player:GetNeed("sleep") >= 40) then
+	-- Round so a need displayed as 40% is not rejected for being 39.6 underneath.
+	if (math.Round(player:GetNeed("sleep") or 0) >= 40) then
 		if player.OverEncumbered then
 			Schema:EasyText(player, "peru", "You cannot sleep while overencumbered!");
 			

@@ -21,8 +21,16 @@ function cwLantern:PlayerAdjustItemFunctions(itemTable, itemFunctions)
 	--]]
 end;
 
+local function sortByDist(a, b)
+	return a.distSq < b.distSq;
+end;
+
+local vecDown20 = Vector(0, 0, 20);
+local vecDown15 = Vector(0, 0, 15);
+
 -- Called every frame.
 function cwLantern:Think()
+	if not IsValid(Clockwork.Client) then return end;
 	local curTime = CurTime();
 	
 	if (!self.lanternPlayers) then
@@ -40,30 +48,57 @@ function cwLantern:Think()
 			reqDistance = (zones.currentFogEnd * zones.currentFogEnd);
 		end;
 
+		local candidates = {};
+
 		for _, v in _player.Iterator() do
-			if (v:Alive()) then
-				local activeWeapon = v:GetActiveWeapon();
-				
-				if (activeWeapon:IsValid() and activeWeapon:GetClass() == "cw_lantern") or v:GetNetVar("lanternOnHip") then
-					local position = v:GetPos();
-					
-					if (position:DistToSqr(clientPosition) <= reqDistance) then
-						self.lanternPlayers[v] = true;
+			if (v:Alive() and not v:IsDormant() and not v:GetNetVar("hidden")) then
+				local isRaised, activeWeapon = v:IsWeaponRaised();
+				local hasLantern = v:GetNetVar("lanternOnHip");
+				if not hasLantern and isRaised then
+					if IsValid(activeWeapon) and activeWeapon:GetClass() == "cw_lantern" then
+						hasLantern = true;
 					end;
 				end;
+				
+				if hasLantern and (v:GetNetVar("oil", 0) > 0) then
+					local position = v:GetPos();
+					local distSq = position:DistToSqr(clientPosition);
+					
+					if (distSq <= reqDistance) then
+						if (v == Clockwork.Client) then
+							self.lanternPlayers[v] = true;
+						else
+							candidates[#candidates + 1] = {ply = v, distSq = distSq};
+						end;
+					end;
+				end;
+			end;
+		end;
+
+		if (#candidates > 24) then
+			table.sort(candidates, sortByDist);
+			for i = 1, 24 do
+				self.lanternPlayers[candidates[i].ply] = true;
+			end;
+		else
+			for i = 1, #candidates do
+				self.lanternPlayers[candidates[i].ply] = true;
 			end;
 		end;
 	end;
 	
 	for k, v in pairs (self.lanternPlayers) do
-		if !IsValid(k) or (!k:Alive()) then
+		if !IsValid(k) or !k:Alive() then
 			self.lanternPlayers[k] = nil;
+			continue;
+		end;
+		if k:IsDormant() then
 			continue;
 		end;
 		
 		local isRaised, activeWeapon = k:IsWeaponRaised();
 		
-		if !k:GetNetVar("lanternOnHip") and (!isRaised or (activeWeapon:IsValid() and activeWeapon:GetClass() != "cw_lantern")) then
+		if !k:GetNetVar("lanternOnHip") and (!isRaised or not IsValid(activeWeapon) or activeWeapon:GetClass() != "cw_lantern") then
 			self.lanternPlayers[k] = nil;
 			continue;
 		end;
@@ -92,10 +127,28 @@ function cwLantern:Think()
 		
 		local entIndex = k:EntIndex();
 		local dynamicLight = DynamicLight(entIndex);
-		local bonePositon = k:GetBonePosition(handIndex);
+		local lightPos;
+
+		if k == Clockwork.Client and !k:ShouldDrawLocalPlayer() and !k:GetNetVar("lanternOnHip", false) then
+			local eyePos = k:EyePos();
+			local eyeAng = k:EyeAngles();
+			lightPos = eyePos + eyeAng:Forward() * 8 + eyeAng:Right() * 8 - eyeAng:Up() * 10;
+		else
+			local ragdoll = k.GetRagdollEntity and k:GetRagdollEntity() or nil;
+			local drawEnt = IsValid(ragdoll) and ragdoll or k;
+			local targetBone = IsValid(ragdoll) and ragdoll:LookupBone("ValveBiped.Bip01_R_Hand") or handIndex;
+			local bonePos = targetBone and drawEnt:GetBonePosition(targetBone);
+			if bonePos and not bonePos:IsZero() and bonePos ~= drawEnt:GetPos() then
+				lightPos = bonePos - vecDown20;
+			elseif IsValid(ragdoll) then
+				lightPos = ragdoll:WorldSpaceCenter();
+			else
+				lightPos = k:EyePos() + k:GetForward() * 15 - vecDown15;
+			end
+		end
 		
-		if (dynamicLight) then
-			dynamicLight.Pos = bonePositon - Vector(0, 0, 20); 
+		if (dynamicLight and lightPos) then
+			dynamicLight.Pos = lightPos; 
 			dynamicLight.r = 255;
 			dynamicLight.g = 200;
 			dynamicLight.b = 115;
