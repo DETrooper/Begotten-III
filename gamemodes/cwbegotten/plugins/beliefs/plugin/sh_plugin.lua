@@ -437,12 +437,12 @@ function COMMAND:OnRun(player, arguments)
 				if (targetFaith == "Faith of the Dark" or target:GetSubfaith() == "Faith of the Sister") then
 					player:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
 					target:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
-					Clockwork.chatBox:Add(player, player, "darkwhisper", message);
+					Clockwork.chatBox:Add(player, nil, "darkwhispernoprefix", "You speak with the voice of the dead, whispering: "..message);
 					Clockwork.chatBox:Add(target, player, "darkwhisper", message);
 				elseif !player.nextDarkWhisper or player.nextDarkWhisper <= curTime then
 					player:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
 					target:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
-					Clockwork.chatBox:Add(player, nil, "darkwhispernondark", message);
+					Clockwork.chatBox:Add(player, nil, "darkwhispernoprefix", "You whisper through the void: "..message);
 					Clockwork.chatBox:Add(target, nil, "darkwhispernondark", message);
 					player:HandleNeed("corruption", 10);
 					target:HandleSanity(-5);
@@ -494,12 +494,12 @@ function COMMAND:OnRun(player, arguments)
 				if (targetFaith == "Faith of the Dark" or target:GetSubfaith() == "Faith of the Sister") then
 					player:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
 					target:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
-					Clockwork.chatBox:Add(player, player, "darkwhisper", message);
+					Clockwork.chatBox:Add(player, nil, "darkwhispernoprefix", "You speak with the voice of the dead, whispering: "..message);
 					Clockwork.chatBox:Add(target, player, "darkwhisper", message);
 				elseif !player.nextDarkWhisper or player.nextDarkWhisper <= curTime then
 					player:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
 					target:SendLua([[Clockwork.Client:EmitSound("darkwhisper/darkwhisper_short"..math.random(1, 11)..".mp3", 80, 100)]]);
-					Clockwork.chatBox:Add(player, nil, "darkwhispernondark", message);
+					Clockwork.chatBox:Add(player, nil, "darkwhispernoprefix", "You whisper through the void: "..message);
 					Clockwork.chatBox:Add(target, nil, "darkwhispernondark", message);
 					player:HandleNeed("corruption", 10);
 					target:HandleSanity(-5);
@@ -633,7 +633,7 @@ function COMMAND:OnRun(player, arguments)
 	if faith == "Faith of the Dark" or player:GetSubfaith() == "Faith of the Sister" then
 		if faction == "Children of Satan" then
 			if player:HasBelief("witch") or player:HasBelief("soothsayer") then
-				if !player:IsAdmin() and !Clockwork.player:HasFlags(player, "P") and Schema:GetRankTier(faction, player:GetCharacterData("rank", 1)) < 3 then
+				if !player:IsAdmin() and !Clockwork.player:HasFlags(player, "P") and (Schema:GetRankTier(faction, player:GetCharacterData("rank", 1)) or 0) < 3 then
 					Schema:EasyText(player, "peru", "You are not important enough to do this!");
 				
 					return false;
@@ -763,7 +763,7 @@ function COMMAND:OnRun(player, arguments)
 		
 		if faction ~= "Wanderer" then
 			if player:HasBelief("witch") or player:HasBelief("soothsayer") then
-				if !player:IsAdmin() and !Clockwork.player:HasFlags(player, "P") and !Schema:GetRankTier(faction, player:GetCharacterData("rank", 1)) >= 3 then
+				if !player:IsAdmin() and !Clockwork.player:HasFlags(player, "P") and (Schema:GetRankTier(faction, player:GetCharacterData("rank", 1)) or 0) < 3 then
 					Schema:EasyText(player, "peru", "You are not important enough to do this!");
 				
 					return false;
@@ -1744,6 +1744,12 @@ COMMAND.arguments = 0;
 -- Called when the command has been run.
 function COMMAND:OnRun(player, arguments)
 	if player:HasBelief("sol_orthodoxy") then
+		local curTime = CurTime();
+		if player.committingSuicide or (player.nextSuicide and player.nextSuicide > curTime) then
+			Schema:EasyText(player, "firebrick", "You cannot do this right now!");
+			return false;
+		end
+
 		if player:GetNetVar("tied") == 0 and !player:IsRagdolled() then
 			if player:IsFrozen() or player:GetNWBool("bliz_frozen") then
 				Schema:EasyText(player, "firebrick", "You cannot do this right now!");
@@ -1755,6 +1761,7 @@ function COMMAND:OnRun(player, arguments)
 				return false;]]--
 			end
 
+			player.nextSuicide = curTime + 10;
 			player:CommitSuicide()
 		else
 			Schema:EasyText(player, "firebrick", "Why the fuck would you commit suicide right now? Fuck you.");

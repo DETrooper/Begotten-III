@@ -8,19 +8,19 @@ local melee_test_enabled = false; -- Automatically gives some melee-related beli
 
 -- Called when the player's character data is restored.
 function cwBeliefs:PlayerRestoreCharacterData(player, data)
-	if (!data["experience"]) then
+	if (!isnumber(data["experience"]) or not (data["experience"] >= 0) or data["experience"] == math.huge) then
 		data["experience"] = 0
 	end
 	
-	if (!data["beliefs"]) then
+	if (!istable(data["beliefs"])) then
 		data["beliefs"] = {}
 	end
 	
-	if (!data["points"]) then
+	if (!isnumber(data["points"]) or not (data["points"] >= 0) or data["points"] == math.huge) then
 		data["points"] = 0
 	end
 	
-	if (!data["level"]) then
+	if (!isnumber(data["level"]) or not (data["level"] >= 1) or data["level"] == math.huge) then
 		data["level"] = 1
 	end
 	
@@ -123,7 +123,7 @@ function cwBeliefs:PlayerThink(player, curTime, infoTable, alive, initialized, p
 				local lastZone = player:GetCharacterData("LastZone");
 				local valid_zones = {"scrapper", "caves", "wasteland"};
 				
-				if !player:Crouching() or !player:GetActiveWeapon():GetClass() == "cw_senses" or (!player:GetNetVar("kinisgerCloak") and (!table.HasValue(valid_zones, lastZone) or cwDayNight and cwDayNight.currentCycle ~= "night" and lastZone ~= "caves" and (!cwWeather or cwWeather.weather ~= "bloodstorm"))) then
+				if !player:Crouching() or (!player:GetNetVar("kinisgerCloak") and (!table.HasValue(valid_zones, lastZone) or cwDayNight and cwDayNight.currentCycle ~= "night" and lastZone ~= "caves" and (!cwWeather or cwWeather.weather ~= "bloodstorm"))) then
 					player:Uncloak();
 				else
 					local playerPos = player:GetPos();
@@ -172,10 +172,15 @@ function cwBeliefs:PlayerThink(player, curTime, infoTable, alive, initialized, p
 							if !blockedCloak then
 								player:Cloak();
 							end
-						elseif (plyTab.cloakCooldown - curTime) > 5 then
-							Schema:EasyText(self.Owner, "chocolate", "You are covered in black powder and cannot cloak for another "..math.ceil(plyTab.cloakCooldown - curTime).." seconds!");
-						else
-							Schema:EasyText(self.Owner, "chocolate", "You cannot cloak for another "..math.ceil(plyTab.cloakCooldown - curTime).." seconds!");
+						elseif (!plyTab.cwNextCloakMsg or plyTab.cwNextCloakMsg <= curTime) then
+							-- Throttled: this branch runs every 0.5s while crouching during the cooldown.
+							plyTab.cwNextCloakMsg = curTime + 3;
+
+							if (plyTab.cloakCooldown - curTime) > 5 then
+								Schema:EasyText(player, "chocolate", "You are covered in black powder and cannot cloak for another "..math.ceil(plyTab.cloakCooldown - curTime).." seconds!");
+							else
+								Schema:EasyText(player, "chocolate", "You cannot cloak for another "..math.ceil(plyTab.cloakCooldown - curTime).." seconds!");
+							end
 						end
 					end
 				end
@@ -375,6 +380,7 @@ function cwBeliefs:BeliefTaken(player, uniqueID, category)
 		if cwMedicalSystem then
 			player:TakeAllDiseases();
 		end;
+		self:LevelUp(player);
 	end
 
 	--local max_poise = player:GetMaxPoise();
@@ -451,6 +457,27 @@ end;
 function cwBeliefs:PostPlayerSpawn(player, lightSpawn, changeClass, firstSpawn)
 	if player.cloaked then
 		player:Uncloak();
+	end
+
+	if !lightSpawn then
+		player.distortedRingProtection = nil;
+		player.distortedRingFired = nil;
+		timer.Remove("DistortedRingTimer_"..player:EntIndex());
+	end;
+	local xp = player:GetCharacterData("experience", 0);
+	if not isnumber(xp) or not (xp >= 0) or xp == math.huge then
+		player:SetCharacterData("experience", 0);
+		player:SetLocalVar("experience", 0);
+	end
+	local points = player:GetCharacterData("points", 0);
+	if not isnumber(points) or not (points >= 0) or points == math.huge then
+		player:SetCharacterData("points", 0);
+		player:SetLocalVar("points", 0);
+	end
+	local level = player:GetCharacterData("level", 1);
+	if not isnumber(level) or not (level >= 1) or level == math.huge then
+		player:SetCharacterData("level", 1);
+		player:SetNetVar("level", 1);
 	end
 end;
 
@@ -928,6 +955,9 @@ function cwBeliefs:EntityTakeDamageNew(entity, damageInfo)
 	if (Clockwork.entity:IsPlayerRagdoll(entity)) then
 		entity = Clockwork.entity:GetPlayer(entity);
 	end;
+	if (!IsValid(entity)) then
+		return;
+	end;
 
 	if entity:IsPlayer() or entity:IsNPC() or entity:IsNextBot() or entity.isTrainingDummy then
 		local entTab = entity:GetTable();
@@ -937,7 +967,13 @@ function cwBeliefs:EntityTakeDamageNew(entity, damageInfo)
 			return;
 		end
 		
+		if (entTab.distortedRingProtection and entTab.distortedRingProtection > CurTime()) then
+			damageInfo:SetDamage(0);
+			return true;
+		end;
+		
 		local newDamage = originalDamage;
+		local attacker = damageInfo:GetAttacker();
 		
 		if entity:IsPlayer() and entity:Alive() and !entity.flagellating then
 			local chance = 0;
@@ -983,9 +1019,7 @@ function cwBeliefs:EntityTakeDamageNew(entity, damageInfo)
 			newDamage = newDamage * 0.75
 		end
 		
-		local attacker = damageInfo:GetAttacker();
-		
-		if (attacker:IsPlayer()) then
+		if (IsValid(attacker) and attacker:IsPlayer()) then
 			local attackerWeapon = damageInfo:GetInflictor();
 			
 			if !attackerWeapon then
@@ -1068,6 +1102,7 @@ function cwBeliefs:EntityTakeDamageNew(entity, damageInfo)
 											end
 											
 											entTab.distortedRingFired = true;
+											entTab.distortedRingProtection = CurTime() + 1;
 											
 											if entTab.opponent then
 												entTab.distortedRingFiredDuel = true;
@@ -1336,7 +1371,7 @@ function cwBeliefs:EntityTakeDamageNew(entity, damageInfo)
 					if attacker:HasBelief("manifesto") then
 						if entity:GetFaith() == attacker:GetFaith() then
 							newDamage = newDamage - (originalDamage * 0.1);
-						elseif attackerWeapon.Base ~= "begotten_firearm_base" or (attackerWeapon.isMeleeFirearm and player:GetNetVar("ThrustStance")) or attackerWeapon.notPowder then
+						elseif (attackerWeapon.Base ~= "begotten_firearm_base" and not (attackerWeapon.isMeleeFirearm and not attacker:GetNetVar("ThrustStance"))) or (attackerWeapon.isMeleeFirearm and attacker:GetNetVar("ThrustStance")) or attackerWeapon.notPowder then
 							newDamage = newDamage + (originalDamage * 0.2);
 						end
 					end
@@ -1444,11 +1479,20 @@ end;
 
 -- Called after all armor and melee effects have been created.
 function cwBeliefs:FuckMyLife(entity, damageInfo)
+	if not IsValid(entity) then return end;
+	local ragdollPlayer = Clockwork.entity:IsPlayerRagdoll(entity) and Clockwork.entity:GetPlayer(entity) or nil;
+	local targetEntity = IsValid(ragdollPlayer) and ragdollPlayer or entity;
 	local attacker = damageInfo:GetAttacker();
 	local damage = damageInfo:GetDamage() or 0;
 	local entTab = entity:GetTable();
+	local targetTab = IsValid(targetEntity) and targetEntity:GetTable() or entTab;
+
+	if (targetTab.distortedRingProtection and targetTab.distortedRingProtection > CurTime()) then
+		damageInfo:SetDamage(0);
+		return true;
+	end;
 	
-	if (attacker:IsPlayer()) then
+	if (IsValid(attacker) and attacker:IsPlayer()) then
 		if entity:IsPlayer() and not entTab.cwWakingUp then
 			if damage > 0 then
 				if attacker:IsOnFire() and attacker:HasBelief("extinctionist") then
@@ -1662,7 +1706,7 @@ function cwBeliefs:FuckMyLife(entity, damageInfo)
 			Clockwork.player:SetAction(entity, false);
 		end
 		
-		local holdingEnt = entity:GetHoldingEntity();
+		local holdingEnt = entity.GetHoldingEntity and entity:GetHoldingEntity() or nil;
 
 		if IsValid(holdingEnt) then
 			if holdingEnt:GetClass() ~= "prop_ragdoll" or !entity:HasBelief("prowess_finisher") then
@@ -1676,7 +1720,7 @@ function cwBeliefs:FuckMyLife(entity, damageInfo)
 			local hatred = entity:GetNetVar("Hatred");
 			
 			if hatred and hatred >= 100 then
-				if !cwRituals or (cwRituals and !entTab.scornificationismActive) or (!attacker:IsNPC() and !attacker:IsNextBot() and !attacker:IsPlayer()) then
+				if !cwRituals or (cwRituals and !entTab.scornificationismActive) or (not IsValid(attacker) or (!attacker:IsNPC() and !attacker:IsNextBot() and !attacker:IsPlayer())) then
 					if !entTab.opponent then
 						entity:SetCharacterData("Hatred", 0);
 					end
@@ -1700,11 +1744,12 @@ function cwBeliefs:FuckMyLife(entity, damageInfo)
 					end
 					
 					-- Add a 1 second delay to taking more damage.
-					entTab.distortedRingFired = true;
+					targetTab.distortedRingFired = true;
+					targetTab.distortedRingProtection = CurTime() + 1;
 					
-					timer.Create("DistortedRingTimer_"..entity:EntIndex(), 1, 1, function()
-						if IsValid(entity) then
-							entity.distortedRingFired = nil;
+					timer.Create("DistortedRingTimer_"..targetEntity:EntIndex(), 1, 1, function()
+						if IsValid(targetEntity) then
+							targetEntity.distortedRingFired = nil;
 						end
 					end);
 					
@@ -1714,32 +1759,33 @@ function cwBeliefs:FuckMyLife(entity, damageInfo)
 			end
 		end
 		
-		if entity:Health() - damage < 10 then
-			local itemTable = entity:GetCharmEquipped("ring_distorted");
+		if targetEntity:Health() - damage < 10 then
+			local itemTable = targetEntity:GetCharmEquipped("ring_distorted");
 			
-			if itemTable and !entTab.distortedRingFiredDuel then
-				if !cwRituals or (cwRituals and !entTab.scornificationismActive) or (!attacker:IsNPC() and !attacker:IsNextBot() and !attacker:IsPlayer()) then
-					if !entTab.opponent then
-						itemTable:OnPlayerUnequipped(entity);
-						entity:TakeItem(itemTable, true);
+			if itemTable and !targetTab.distortedRingFiredDuel then
+				if !cwRituals or (cwRituals and !targetTab.scornificationismActive) or (not IsValid(attacker) or (!attacker:IsNPC() and !attacker:IsNextBot() and !attacker:IsPlayer())) then
+					if !targetTab.opponent then
+						itemTable:OnPlayerUnequipped(targetEntity);
+						targetEntity:TakeItem(itemTable, true);
 					end
 					
-					entTab.distortedRingFired = true;
+					targetTab.distortedRingFired = true;
+					targetTab.distortedRingProtection = CurTime() + 1;
 					
-					if entTab.opponent then
-						entTab.distortedRingFiredDuel = true;
+					if targetTab.opponent then
+						targetTab.distortedRingFiredDuel = true;
 					end
 					
-					timer.Create("DistortedRingTimer_"..entity:EntIndex(), 1, 1, function()
-						if IsValid(entity) then
-							entity.distortedRingFired = nil;
+					timer.Create("DistortedRingTimer_"..targetEntity:EntIndex(), 1, 1, function()
+						if IsValid(targetEntity) then
+							targetEntity.distortedRingFired = nil;
 						end
 					end);
 
-					entity:EmitSound("physics/metal/metal_grate_impact_hard3.wav");
-					entity:Extinguish();
+					targetEntity:EmitSound("physics/metal/metal_grate_impact_hard3.wav");
+					targetEntity:Extinguish();
 					
-					Clockwork.player:Notify(entity, "Your Distorted Ring shatters and releases a tremendous amount of energy, giving you one last chance at life!");
+					Clockwork.player:Notify(targetEntity, "Your Distorted Ring shatters and releases a tremendous amount of energy, giving you one last chance at life!");
 					
 					if cwMedicalSystem then
 						entTab.nextBleedPoint = CurTime() + 180;
@@ -2023,7 +2069,7 @@ function cwBeliefs:PrePlayerCharacterCreated(player, character)
 		level = level + 10;
 
 		if subfaction == "Low Ministry" then
-			data["beliefs"]["literate"] = true;
+			data["beliefs"]["literacy"] = true;
 		end
 	elseif faction == "The Third Inquisition" then
 		level = level + 19;
@@ -2321,6 +2367,7 @@ function cwBeliefs:PrePlayerCharacterCreated(player, character)
 end
 
 function cwBeliefs:PostPlayerCharacterLoaded(player)
+	player.nextSuicide = nil;
 	local playerLevel = player:GetCharacterData("level", 1);
 	
 	player:SetNetVar("level", playerLevel);
@@ -2339,8 +2386,17 @@ function cwBeliefs:PostPlayerCharacterLoaded(player)
 		end
 	end
 	
-	-- Remove taste of blood effect.
+	if player.committingSuicide then player:Freeze(false); end;
+	player.committingSuicide = nil;
+	timer.Remove("cwSuicide_"..tostring(player:EntIndex()));
+	player.lastDarkWhisperer = nil;
+
+	-- Remove taste of blood effect and stale darkwhisper reply links.
 	for _, v in _player.Iterator() do
+		if v.lastDarkWhisperer == player then
+			v.lastDarkWhisperer = nil;
+		end
+
 		if v.tasteOfBloodVictim and v.tasteOfBloodVictim == player then
 			v.tasteOfBloodVictim = nil;
 			
@@ -2352,6 +2408,17 @@ function cwBeliefs:PostPlayerCharacterLoaded(player)
 end;
 
 function cwBeliefs:PlayerDeath(player, inflictor, attacker, damageInfo)
+	if player.committingSuicide then player:Freeze(false); end;
+	player.committingSuicide = nil;
+	player.nextSuicide = nil;
+	timer.Remove("cwSuicide_"..tostring(player:EntIndex()));
+	player.lastDarkWhisperer = nil;
+	for _, v in _player.Iterator() do
+		if v.lastDarkWhisperer == player then
+			v.lastDarkWhisperer = nil;
+		end
+	end
+
 	if IsValid(attacker) and attacker:IsPlayer() and not player.opponent and not attacker.opponent then
 		if attacker:HasBelief("brutality_finisher") then
 			local playerLevel = player:GetCharacterData("level", 1);
@@ -2439,6 +2506,17 @@ function cwBeliefs:PlayerDeath(player, inflictor, attacker, damageInfo)
 end
 
 function cwBeliefs:PlayerDisconnected(player)
+	timer.Remove("DistortedRingTimer_"..player:EntIndex());
+	if player.committingSuicide then player:Freeze(false); end;
+	player.committingSuicide = nil;
+	timer.Remove("cwSuicide_"..tostring(player:EntIndex()));
+	player.lastDarkWhisperer = nil;
+	for _, v in _player.Iterator() do
+		if v.lastDarkWhisperer == player then
+			v.lastDarkWhisperer = nil;
+		end
+	end
+
 	if player.warCryVictims then
 		for i, victim in ipairs(player.warCryVictims) do
 			if IsValid(victim) then
