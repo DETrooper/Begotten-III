@@ -1137,6 +1137,53 @@ function item.FindByID(identifier)
 	end;
 end;
 
+-- A function to resolve a valid clothes model with automatic fallbacks for missing gender variants.
+local validModelCache = {};
+function item.IsValidModelCached(modelPath)
+	if not modelPath or type(modelPath) ~= "string" then return false end;
+	local cached = validModelCache[modelPath];
+	if cached ~= nil then return cached end;
+	local isValid;
+	if CLIENT then
+		isValid = (string.sub(string.lower(modelPath), -4) == ".mdl") and file.Exists(modelPath, "GAME") or false;
+	else
+		isValid = util.IsValidModel(modelPath);
+	end;
+	if isValid or SERVER then
+		validModelCache[modelPath] = isValid;
+	end;
+	return isValid;
+end;
+local IsValidModelCached = item.IsValidModelCached;
+
+function item.GetClothesModel(clothesItem, gender)
+	if not (clothesItem and clothesItem.group) then return nil end;
+
+	local model;
+	if clothesItem.genderless then
+		model = "models/begotten/"..clothesItem.group..".mdl";
+	else
+		local targetGender = string.lower(gender or "male");
+		model = "models/begotten/"..clothesItem.group.."_"..targetGender..".mdl";
+	end;
+
+	if not IsValidModelCached(model) then
+		local maleFallback = "models/begotten/"..clothesItem.group.."_male.mdl";
+		if maleFallback ~= model and IsValidModelCached(maleFallback) then
+			return maleFallback;
+		end;
+		local genderlessFallback = "models/begotten/"..clothesItem.group..".mdl";
+		if genderlessFallback ~= model and IsValidModelCached(genderlessFallback) then
+			return genderlessFallback;
+		end;
+		return (string.lower(gender or "") == "female" and IsValidModelCached("models/begotten/wanderers/wanderer_female.mdl"))
+			and "models/begotten/wanderers/wanderer_female.mdl"
+			or "models/begotten/wanderers/wanderer_male.mdl";
+	end;
+
+	return model;
+end;
+
 -- A function to merge an item with a base item.
 function item.Merge(itemTable, baseItem, bTemporary)
 	local baseTable = item.FindByID(baseItem);

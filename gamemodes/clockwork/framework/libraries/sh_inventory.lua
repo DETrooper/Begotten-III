@@ -176,6 +176,10 @@ end
 function Clockwork.inventory:GetItemCountByID(inventory, uniqueID)
 	local itemTable = item.FindByID(uniqueID)
 
+	if (!istable(inventory) or !itemTable) then
+		return 0
+	end
+
 	if (inventory[itemTable.uniqueID]) then
 		return table.Count(inventory[itemTable.uniqueID])
 	else
@@ -185,10 +189,16 @@ end
 
 -- A function to get whether an inventory has an item by ID.
 function Clockwork.inventory:HasItemByID(inventory, uniqueID)
-	local itemTable = item.FindByID(uniqueID)
-	return (inventory[uniqueID or itemTable.uniqueID]
-	and !table.IsEmpty(inventory[uniqueID or itemTable.uniqueID]));
-	--and table.Count(inventory[uniqueID or itemTable.uniqueID]) > 0)
+	if (!istable(inventory)) then
+		return false
+	end
+
+	local key = uniqueID
+	if (!key) then
+		return false
+	end
+
+	return (inventory[key] and !table.IsEmpty(inventory[key]));
 end
 
 --[[

@@ -931,11 +931,7 @@ function PANEL:Init()
 				local item = Clockwork.item:FindByID(clothes.uniqueID, clothes.itemID);
 				
 				if item and item.group then
-					if item.genderless then
-						model = "models/begotten/"..item.group..".mdl";
-					else
-						model = "models/begotten/"..item.group.."_"..string.lower(self.customData.gender)..".mdl";
-					end
+					model = Clockwork.item:GetClothesModel(item, self.customData.gender);
 				end
 			end
 		else
@@ -1040,7 +1036,7 @@ function PANEL:Init()
 	self.characterFrameBanner:SetImage("begotten/ui/charactermenu/characterframebanner.png");
 	self.characterFrameBanner:SetSize(374, 600);
 	
-	if factionTable.color then
+	if factionTable and factionTable.color then
 		self.characterFrameBanner:SetImageColor(factionTable.color);
 	else
 		self.characterFrameBanner:SetImageColor(Color(255, 255, 255));
@@ -1079,9 +1075,8 @@ function PANEL:Init()
 	local ranks = Schema.Ranks;
 	
 	if ranks then
-		if (ranks[factionTable.name]) then
+		if (factionTable and ranks[factionTable.name]) then
 			local charRank = self.customData.charTable.rank;
-			local factionTable = Clockwork.faction:FindByID(self.customData.faction);
 			
 			if !charRank then
 				local subfaction = self.customData.subfaction;
@@ -1707,7 +1702,7 @@ function PANEL:Init()
 	local ranks = Schema.Ranks;
 	
 	if ranks then
-		if (ranks[factionTable.name]) then
+		if (factionTable and ranks[factionTable.name]) then
 			local charRank = self.customData.charTable.rank or 1;
 			local rankText = ranks[factionTable.name][charRank];
 			

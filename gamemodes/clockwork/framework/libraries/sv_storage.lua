@@ -75,8 +75,12 @@ function Clockwork.storage:GetWeight(player)
 			weight = 0
 		end
 
-		for k, v in pairs(Clockwork.inventory:GetAsItemsList(inventory)) do		
-			weight = weight + (math.max((v.storageWeight or v.weight), 0))
+		for k, v in pairs(Clockwork.inventory:GetAsItemsList(inventory)) do
+			local itemWeight = tonumber(v.storageWeight or v.weight) or 0
+			if (istable(v.inventory)) then
+				itemWeight = itemWeight + (Clockwork.inventory:CalculateWeight(v.inventory) or 0)
+			end
+			weight = weight + math.max(itemWeight, 0)
 		end
 
 		return weight
@@ -322,8 +326,11 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 	end
 
 	if (!storageTable.entity or !storageTable.entity:IsPlayer()) then
-		local weight = itemTable.storageWeight or itemTable.weight
-		local space = itemTable.storageSpace or itemTable.space
+		local weight = tonumber(itemTable.storageWeight or itemTable.weight) or 0
+		if (istable(itemTable.inventory)) then
+			weight = weight + (Clockwork.inventory:CalculateWeight(itemTable.inventory) or 0)
+		end
+		local space = tonumber(itemTable.storageSpace or itemTable.space) or 0
 
 		if ((self:GetWeight(player) + math.max(weight, 0) > storageTable.weight)
 		or (self:GetSpace(player) + math.max(space, 0) > storageTable.space)) then

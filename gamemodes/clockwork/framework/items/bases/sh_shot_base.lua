@@ -56,6 +56,15 @@ local ITEM = item.New(nil, true);
 				end
 			end
 
+			local activeWeapon = player:GetActiveWeapon();
+			if IsValid(activeWeapon) then
+				local activeItem = item.GetByWeapon(activeWeapon);
+				if activeItem and self:CanUseOnItem(player, activeItem, false) then
+					self:UseOnItem(player, activeItem, true, itemEntity);
+					return false;
+				end
+			end
+
 			for i, v in ipairs(player:GetWeaponsEquipped()) do
 				if v and self:CanUseOnItem(player, v, false) then
 					self:UseOnItem(player, v, true, itemEntity);
@@ -76,7 +85,7 @@ local ITEM = item.New(nil, true);
 				consumeTime = math.Round(consumeTime * 0.67);
 			end
 			
-			if player.holyPowderkegActive then
+			if player.holyPowderkegActive and weaponItem.category ~= "Crossbows" then
 				consumeTime = math.Round(consumeTime * 0.33);
 			end
 			
@@ -115,16 +124,39 @@ local ITEM = item.New(nil, true);
 			
 			Clockwork.player:SetAction(player, "reloading", consumeTime, nil, function()
 				if IsValid(player) and weaponItem then
-					if itemEntity and !IsValid(itemEntity) then
+					if itemEntity and (!IsValid(itemEntity) or itemEntity:GetPos():DistToSqr(player:GetPos()) > 65536) then
 						Schema:EasyText(player, "peru", "The shot you were reloading no longer exists!");
 						return;
 					end
 					
+					-- The weapon (or the shot being loaded) may have been taken or dropped while the progress bar ran.
+					if !player:HasItemInstance(weaponItem) or (!itemEntity and !player:HasItemInstance(self)) then
+						Schema:EasyText(player, "peru", "You no longer have what you were reloading!");
+						return;
+					end
+					
 					local weaponItemAmmo = weaponItem:GetData("Ammo");
-				
+
+					if !istable(weaponItemAmmo) then
+						weaponItemAmmo = {};
+					end
+
 					if not weaponItem.usesMagazine then
+						if weaponItem.ammoCapacity and #weaponItemAmmo >= weaponItem.ammoCapacity then
+							Schema:EasyText(player, "peru", "This weapon is already fully loaded!");
+							return;
+						end;
 						table.insert(weaponItemAmmo, self.ammoType);
-						
+						local existingConditions = weaponItem:GetData("RoundConditions");
+						local conditions = istable(existingConditions) and table.Copy(existingConditions) or {};
+						while #conditions > #weaponItemAmmo - 1 do
+							table.remove(conditions);
+						end;
+						while #conditions < #weaponItemAmmo - 1 do
+							table.insert(conditions, 100);
+						end;
+						table.insert(conditions, self:GetCondition() or 100);
+						weaponItem:SetData("RoundConditions", conditions);
 						weaponItem:SetData("Ammo", weaponItemAmmo);
 					elseif #weaponItemAmmo <= 0 then
 						if self.ammoMagazineSize then
@@ -135,15 +167,22 @@ local ITEM = item.New(nil, true);
 									table.insert(weaponItemAmmo, self.ammoType);
 								end
 
+								weaponItem:SetData("RoundConditions", {});
+								weaponItem:SetData("MagCondition", self:GetCondition() or 100);
 								weaponItem:SetData("Ammo", weaponItemAmmo);
+							else
+								return;
 							end
 						else
 							-- Chambered single round.
-							 
 							table.insert(weaponItemAmmo, self.ammoType);
-							
+							weaponItem:SetData("MagCondition", -1);
+							weaponItem:SetData("RoundConditions", {self:GetCondition() or 100});
 							weaponItem:SetData("Ammo", weaponItemAmmo);
 						end
+					else
+						Schema:EasyText(player, "peru", "This weapon is already loaded!");
+						return;
 					end
 					
 					if weaponRaised then
