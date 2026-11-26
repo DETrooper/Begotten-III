@@ -445,6 +445,26 @@ if SERVER then
 		end)
 	end
 	function ENT:BehaveUpdate()
+		if self._cwPendingRemoval then return end
+		local curTime = CurTime();
+		if not (self.IsDead and self:IsDead()) and not (self.IsDown and self:IsDown()) and (not self.nextAbyssCheck or self.nextAbyssCheck < curTime) then
+			self.nextAbyssCheck = curTime + 0.4;
+			local pos = self:GetPos();
+			if (pos.z <= -16000 or not util.IsInWorld(pos)) then
+				if self:HandleStuck() == false or not IsValid(self) or self:IsMarkedForDeletion() then return end
+			elseif (self:IsOnGround() and (not self.nextGroundPosSave or curTime >= self.nextGroundPosSave)) then
+				self.nextGroundPosSave = curTime + 2.0;
+				local tr = util.TraceLine({
+					start = pos + Vector(0, 0, 8),
+					endpos = pos - Vector(0, 0, 32),
+					filter = self,
+					mask = MASK_NPCWORLDSTATIC
+				});
+				if not tr.StartSolid and tr.Hit and IsValid(navmesh.GetNearestNavArea(tr.HitPos, false, 128, false, true)) then
+					self.LastKnownGroundPos = tr.HitPos;
+				end;
+			end;
+		end;
 		if not self.BehaveThread then return end
 		if coroutine.status(self.BehaveThread) ~= "dead" then
 			local ok, args = coroutine.resume(self.BehaveThread)
