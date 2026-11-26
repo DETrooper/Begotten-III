@@ -407,29 +407,12 @@ function SWEP:Think()
 		plyTab.beginBlockTransition = false;
 	end;
 	
+	local curTime = CurTime();
+
 	if SERVER then
-		local curTime = CurTime();
-		
 		-- Last ditch effort to fix the clientside itemtable desync.
 		if !self.nextItemSend or self.nextItemSend <= curTime then
-			if IsValid(player) and player:IsPlayer() then
-				local itemTable = item.GetByWeapon(self);
-					
-				if itemTable then
-					netstream.Start(player, "WeaponItemData", {
-						definition = item.GetDefinition(itemTable, true),
-						weapon = self:EntIndex()
-					})
-
-					if self:GetNWInt("ItemID") ~= itemTable.itemID then
-						self:SetNWInt("ItemID", itemTable.itemID)
-					end
-					
-					self.cwItemTable = itemTable
-				end
-			end
-			
-			self.nextItemSend = curTime + math.random(1, 5);
+			self.nextItemSend = curTime + (item.SyncWeaponEntity(self, player) or 5);
 		end
 
 		self:LastStandCheck(player, curTime)
