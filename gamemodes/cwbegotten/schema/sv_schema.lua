@@ -859,6 +859,14 @@ function Schema:BloodEffect(entity, position, effect)
 	if (!IsValid(entity) or !position) then
 		return;
 	end;
+
+	if not effect then
+		local curTime = CurTime();
+		if (entity.cwNextBloodEffect and entity.cwNextBloodEffect > curTime) then
+			return;
+		end;
+		entity.cwNextBloodEffect = curTime + 0.12;
+	end;
 	
 	local effect = effect or "blood_advisor_puncture_withdraw";
 	local bloodPatch = ents.Create("prop_physics");
@@ -2143,6 +2151,7 @@ function playerMeta:UnequipWeapons()
 end;
 
 function Schema:PlayerCommitSuicide(player)
+	if !IsValid(player) or !player:Alive() or player.committingSuicide then return; end;
 	local thirdPerson = "him";
 	local gender = "He";
 	local genderlc = "he";
@@ -2190,12 +2199,19 @@ function Schema:PlayerCommitSuicide(player)
 	
 	player:EmitSound("crossed/rc_alert"..math.random(1,3)..".wav", 80, 110)
 	
-	timer.Simple(4, function()
-		if IsValid(player) then
-			player:EmitSound("meleesounds/kill2.wav.mp3", 80)
+	player.committingSuicide = true;
+	local suicideCharKey = player:GetCharacterKey();
+	
+	timer.Create("cwSuicide_"..tostring(player:EntIndex()), 4, 1, function()
+		if IsValid(player) and player:GetCharacterKey() == suicideCharKey and player.committingSuicide then
+			player.committingSuicide = nil;
 			player:Freeze(false);
-			player:Kill();
+			if not player:Alive() then
+				return;
+			end
+			player:EmitSound("meleesounds/kill2.wav.mp3", 80)
 			player:DeathCauseOverride("Went fucking insane and brutally killed "..selfless..".");
+			player:Kill();
 			Clockwork.kernel:PrintLog(LOGTYPE_CRITICAL, player:Name().." has committed fucking suicide.");
 			
 			if string.find(suicideMethod, "exploding") then
@@ -2742,6 +2758,7 @@ end);
 
 if map == "rp_district21" then
 	concommand.Add("cw_HellPortalAbandonedChurch", function(player, cmd, args)
+		if not IsValid(player) then return; end;
 		if not player.teleporting then
 			local trace = player:GetEyeTrace();
 	
@@ -2787,6 +2804,7 @@ if map == "rp_district21" then
 end
 
 concommand.Add("cw_HellPortalArch", function(player, cmd, args)
+	if not IsValid(player) then return; end;
 	if not player.teleporting then
 		local trace = player:GetEyeTrace();
 
@@ -2831,6 +2849,7 @@ concommand.Add("cw_HellPortalArch", function(player, cmd, args)
 end);
 
 concommand.Add("cw_HellPortalPillars", function(player, cmd, args)
+	if not IsValid(player) then return; end;
 	if not player.teleporting then
 		local trace = player:GetEyeTrace();
 
