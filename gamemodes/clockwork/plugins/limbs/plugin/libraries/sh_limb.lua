@@ -344,7 +344,7 @@ else
 		if (Clockwork.limb.stored[hitGroup]) then
 			Clockwork.limb.stored[hitGroup] = math.max(Clockwork.limb.stored[hitGroup] - amount, 0)
 
-			if (Clockwork.limb.stored[hitGroup] == 100) then
+			if (Clockwork.limb.stored[hitGroup] <= 0) then
 				Clockwork.limb.stored[hitGroup] = nil
 			end
 
