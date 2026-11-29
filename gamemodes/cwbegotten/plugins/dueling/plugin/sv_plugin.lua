@@ -427,7 +427,8 @@ function cwDueling:SetupDuel(player1, player2, available_arenas)
 				player1.opponent = nil;
 				
 				netstream.Start(player1, "SetPlayerDueling", false);
-			elseif IsValid(player2) then
+			end
+			if IsValid(player2) then
 				Schema:EasyText(player2, "icon16/shield_go.png", "orangered", "Duel Aborted!")
 				player2:ScreenFade(SCREENFADE.IN, Color(0, 0, 0, 255 ), 5, 0);
 				player2.opponent = nil;
@@ -668,7 +669,7 @@ function cwDueling:DuelCompleted(winner, loser)
 			
 				for _, v in _player.Iterator() do
 					if v:IsAdmin() then
-						Schema:EasyText(v, "orangered","[DUELLING] Player: "..loser:Name().." dropped from an in progress duel.");
+						Schema:EasyText(v, "orangered","[DUELLING] Player: "..(IsValid(loser) and loser:Name() or "Unknown").." dropped from an in progress duel.");
 					end;
 				end;
 				

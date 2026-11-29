@@ -2,11 +2,13 @@
 
 function DrGBase.AddParticles(pcf, particles)
 	if not isstring(pcf) then return end
-	game.AddParticles("particles/"..pcf)
-	if not istable(particles) then particles = {particles} end
-	for i, particle in ipairs(particles) do
-		if not isstring(particle) then continue end
-		PrecacheParticleSystem(particle)
+	if SERVER or file.Exists("particles/"..string.lower(pcf), "GAME") or file.Exists("particles/"..pcf, "GAME") then
+		game.AddParticles("particles/"..((SERVER or file.Exists("particles/"..pcf, "GAME")) and pcf or string.lower(pcf)))
+		if not istable(particles) then particles = {particles} end
+		for i, particle in ipairs(particles) do
+			if not isstring(particle) then continue end
+			PrecacheParticleSystem(particle)
+		end
 	end
 end
 

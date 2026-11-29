@@ -7,6 +7,9 @@
 
 Clockwork.kernel:IncludePrefixed("shared.lua")
 
+game.AddParticles("particles/fire_01.pcf");
+PrecacheParticleSystem("fire_large_02");
+
 -- Called when the target ID HUD should be painted.
 function ENT:HUDPaintTargetID(x, y, alpha)
 	local name = self:GetNWString("name");
@@ -23,18 +26,22 @@ function ENT:Think()
 		local curTime = CurTime();
 		
 		if !self.nextBurnCheck or self.nextBurnCheck < curTime then
-			if !self.Particles then
-				self.Particles = CreateParticleSystem(self, "fire_large_02", 1, 0, Vector(0, 0, 16));
-			end
-		
 			if !self:IsDormant() then
-				if !self.Sound then
+				-- The engine destroys the effect when the ship goes dormant, leaving a NULL handle behind,
+				-- so recreate it whenever the old one is no longer valid.
+				if not IsValid(self.Particles) then
+					self.Particles = CreateParticleSystem(self, "fire_large_02", 1, 0, Vector(0, 0, 16));
+				end
+
+				if not self.Sound then
 					self.Sound = CreateSound(self, "ambient/fire/fire_med_loop1.wav");
+				end
+				if self.Sound and not self.Sound:IsPlaying() then
 					self.Sound:PlayEx(0.2, 100);
 				end
 			else 
 				if self.Particles then
-					self.Particles:StopEmissionAndDestroyImmediately();
+					if IsValid(self.Particles) then self.Particles:StopEmissionAndDestroyImmediately(); end
 					self.Particles = nil;
 				end
 			
@@ -48,7 +55,7 @@ function ENT:Think()
 		end
 	else
 		if self.Particles then
-			self.Particles:StopEmissionAndDestroyImmediately();
+			if IsValid(self.Particles) then self.Particles:StopEmissionAndDestroyImmediately(); end
 			self.Particles = nil;
 		end
 	
@@ -61,7 +68,7 @@ end
 
 function ENT:OnRemove()
 	if self.Particles then
-		self.Particles:StopEmissionAndDestroyImmediately();
+		if IsValid(self.Particles) then self.Particles:StopEmissionAndDestroyImmediately(); end
 		self.Particles = nil;
 	end
 	

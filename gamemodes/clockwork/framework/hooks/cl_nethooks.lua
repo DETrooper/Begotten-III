@@ -410,13 +410,45 @@ netstream.Hook("Hint", function(data)
 	end
 end)
 
-netstream.Hook("WeaponItemData", function(data)
+local pendingWeaponItemData = {};
+
+net.Receive("cwWeaponItemData", function()
+	local data = {weapon = net.ReadUInt(16), definition = net.ReadTable()}
+
+	if not istable(data.definition) or not data.definition.index then return; end
+
 	local weapon = Entity(data.weapon)
 
 	if (IsValid(weapon)) then
 		weapon.cwItemTable = item.CreateInstance(
 			data.definition.index, data.definition.itemID, data.definition.data
 		)
+	else
+		local now = CurTime();
+		for idx, entry in pairs(pendingWeaponItemData) do
+			if entry.expires < now then
+				pendingWeaponItemData[idx] = nil;
+			end
+		end
+		pendingWeaponItemData[data.weapon] = {
+			definition = data.definition,
+			expires = now + 10
+		};
+	end
+end)
+
+hook.Add("NetworkEntityCreated", "cwPendingWeaponItemData", function(ent)
+	if IsValid(ent) then
+		local idx = ent:EntIndex();
+		local pending = pendingWeaponItemData[idx];
+		if pending then
+			pendingWeaponItemData[idx] = nil;
+			if pending.expires >= CurTime() and ent:IsWeapon() then
+				ent.cwItemTable = item.CreateInstance(
+					pending.definition.index, pending.definition.itemID, pending.definition.data
+				);
+			end
+		end
 	end
 end)
 

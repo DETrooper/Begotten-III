@@ -39,6 +39,12 @@ end;
 -- add a cooldown for the caller using the entity
 function ENT:Use(activator, caller)
 	if IsValid(caller) and caller:IsPlayer() then
+		local curTime = CurTime();
+		if caller.nextDuelUse and caller.nextDuelUse > curTime then
+			return;
+		end
+		caller.nextDuelUse = curTime + 1.5;
+
 		if caller.opponent == nil then
 			if (!cwDueling:PlayerIsInMatchmaking(caller)) then
 				-- Todo: Show matchmaking message/UI.

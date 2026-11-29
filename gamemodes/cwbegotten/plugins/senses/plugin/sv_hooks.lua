@@ -38,8 +38,17 @@ function cwSenses:PlayerDeath(player, inflictor, attacker)
 	player:SensesOff()
 end;
 
+-- Called when a player disconnects.
+function cwSenses:PlayerDisconnected(player)
+	if IsValid(player) then
+		timer.Remove("cwSensesToggle_" .. player:EntIndex());
+	end;
+end;
+
 -- Called just after a player spawns.
 function cwSenses:PostPlayerSpawn(player, lightSpawn, changeClass, firstSpawn)
+	timer.Remove("cwSensesToggle_" .. player:EntIndex());
+
 	if player:GetNetVar("senses") then
 		player:SetLocalVar("senses", false);
 		player:SetDSP(0);

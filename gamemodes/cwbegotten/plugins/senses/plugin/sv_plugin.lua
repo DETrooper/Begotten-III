@@ -63,11 +63,12 @@ function playerMeta:SensesOn(bRightClick)
 			
 			self:SetLocalVar("senses", true);
 		else
+			local timerName = "cwSensesToggle_" .. self:EntIndex();
 			netstream.Start(self, "BlackStunned", 1);
 			--netstream.Start(self, "PlaySound", table.Random({"ambient/machines/teleport1.wav", "ambient/machines/teleport3.wav", "ambient/machines/teleport4.wav"}));
 			
-			timer.Simple(1, function()
-				if IsValid(self) and ((self.HasBelief and self:HasBelief("creature_of_the_dark")) or (IsValid(self:GetActiveWeapon()) and self:GetActiveWeapon():GetClass() == "cw_senses")) then
+			timer.Create(timerName, 1, 1, function()
+				if IsValid(self) and self:Alive() and self.sensesOn and ((self.HasBelief and self:HasBelief("creature_of_the_dark")) or (IsValid(self:GetActiveWeapon()) and self:GetActiveWeapon():GetClass() == "cw_senses")) then
 					netstream.Start(self, "PlaySound", "begotten/ambient/req/whoosh_02.wav");
 					self:SetLocalVar("senses", true);
 					self:SetDSP(114);
@@ -81,6 +82,7 @@ end;
 
 -- A function to handle a player's senses.
 function playerMeta:SensesOff()
+	timer.Remove("cwSensesToggle_" .. self:EntIndex());
 	if self:GetNetVar("hasThermal") or self:GetNetVar("hasNV") then
 		if self:GetNetVar("hasThermal") then
 			self:SetLocalVar("hasThermal", false);

@@ -179,16 +179,17 @@ local function ReallyQuickReload(ply, firearmItemTable, inventory)
 	local lastLoadedShot = ply:GetLocalVar("lastLoadedShot")
 	
 	if(lastLoadedShot) then
-		if table.HasValue(firearmItemTable.ammoTypes, lastLoadedShot) then
-			local itemTable = item.FindByID(lastLoadedShot)
-			
-			if(itemTable and TryLoad(itemTable, inventory, firearmItemTable)) then return true end
+		local lastItem = item.FindByID(lastLoadedShot) or item.FindByID(string.lower(lastLoadedShot))
+		local lastAmmoKey = lastItem and (lastItem.ammoType or lastItem.name) or lastLoadedShot
+
+		if (lastItem and table.HasValue(firearmItemTable.ammoTypes, lastAmmoKey)) or table.HasValue(firearmItemTable.ammoTypes, lastLoadedShot) then
+			if(lastItem and TryLoad(lastItem, inventory, firearmItemTable)) then return true end
 		end
 	end
 	
-	-- Select a random ammo type if a previous one has not been found.
-	for i, v in RandomPairs(firearmItemTable.ammoTypes) do
-		local itemTable = item.FindByID(string.lower(v))
+	-- Select the first matching ammo type in the weapon's defined order.
+	for i, v in ipairs(firearmItemTable.ammoTypes) do
+		local itemTable = item.FindByID(v) or item.FindByID(string.lower(v))
 		if(!itemTable) then continue end
 		if(firearmItemTable.usesMagazine and !itemTable.ammoMagazineSize) then continue end
 		
@@ -198,8 +199,8 @@ local function ReallyQuickReload(ply, firearmItemTable, inventory)
 
 	-- Go over again for magazined firearms to select single shots if no magazines are found.
 	if(firearmItemTable.usesMagazine) then
-		for i, v in RandomPairs(firearmItemTable.ammoTypes) do
-			local itemTable = item.FindByID(string.lower(v));
+		for i, v in ipairs(firearmItemTable.ammoTypes) do
+			local itemTable = item.FindByID(v) or item.FindByID(string.lower(v));
 			if(!itemTable) then continue end
 
 			if(TryLoad(itemTable, inventory, firearmItemTable)) then return true end
@@ -324,7 +325,8 @@ end
 
 hook.Add("Think", "Begotten.Think.QuickReload", function()
     local curTime = CurTime()
-    local reloadPressed = input.IsKeyDown(input.GetKeyCode(input.LookupBinding("+reload")))
+    local reloadBinding = input.LookupBinding("+reload")
+    local reloadPressed = reloadBinding and input.IsButtonDown(input.GetKeyCode(reloadBinding)) or false
 
     if(reloadPressed and keyDownTime == -1 and !vgui.CursorVisible()) then
         VerifyMenu(curTime)

@@ -505,12 +505,20 @@ function Clockwork.animation:GetForModel(model, holdType, key)
 	local animTable = self:GetTable(lowerModel);
 	--local overrideTable = self.override[lowerModel];
 
+	if (!istable(animTable)) then
+		return false;
+	end;
+
 	if (!animTable[holdType]) then
 		if (translateHoldTypes[holdType]) then
 			holdType = translateHoldTypes[holdType];
 		else
 			holdType = "normal";
 		end;
+	end;
+
+	if (!istable(animTable[holdType])) then
+		return false;
 	end;
 
 	if (!animTable[holdType][key]) then

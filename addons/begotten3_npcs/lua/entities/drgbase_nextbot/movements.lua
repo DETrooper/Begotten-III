@@ -687,8 +687,142 @@ if SERVER then
 	function ENT:OnStopClimbing() end
 	function ENT:CustomClimbing() end
 
+	local function CanOccupyPos(ent, targetPos)
+		if not util.IsInWorld(targetPos) then return false end
+		local mins, maxs
+		if ent.GetCollisionBounds then
+			mins, maxs = ent:GetCollisionBounds()
+		else
+			mins, maxs = ent:OBBMins(), ent:OBBMaxs()
+		end
+		local hullCheck = util.TraceHull({
+			start = targetPos,
+			endpos = targetPos,
+			filter = ent,
+			mins = mins,
+			maxs = maxs,
+			mask = MASK_NPCSOLID
+		})
+		return not hullCheck.Hit and not hullCheck.StartSolid
+	end
+
 	function ENT:HandleStuck()
+		local pos = self:GetPos()
+		local curTime = CurTime()
+
+		if not util.IsInWorld(pos) or pos.z <= -16000 then
+			if self.LastKnownGroundPos and self.LastKnownGroundPos.z > -16000 then
+				local baseGround = self.LastKnownGroundPos + Vector(0, 0, 8)
+				local groundOffsets = {Vector(0, 0, 0), Vector(32, 0, 0), Vector(-32, 0, 0), Vector(0, 32, 0), Vector(0, -32, 0)}
+				for i = 1, #groundOffsets do
+					local groundDest = baseGround + groundOffsets[i]
+					local hasFloor = true
+					if i > 1 then
+						local floorTr = util.TraceLine({
+							start = groundDest,
+							endpos = groundDest - Vector(0, 0, 64),
+							filter = self,
+							mask = MASK_NPCWORLDSTATIC
+						})
+						hasFloor = floorTr.Hit and not floorTr.StartSolid
+					end
+					if hasFloor and CanOccupyPos(self, groundDest) then
+						self._cwOOWStuckFails = nil
+						self:SetPos(groundDest)
+						if self.loco then self.loco:SetVelocity(vector_origin) end
+						self:InvalidatePath()
+						self:ClearStuck()
+						return true
+					end
+				end
+			end
+
+			local navProbe = Vector(pos.x, pos.y, self.LastKnownGroundPos and self.LastKnownGroundPos.z or pos.z)
+			local area = navmesh.GetNearestNavArea(navProbe, false, 2048, false, true)
+			if IsValid(area) then
+				local validPos = area:GetClosestPointOnArea(navProbe) + Vector(0, 0, 8)
+				if CanOccupyPos(self, validPos) then
+					self._cwOOWStuckFails = nil
+					self:SetPos(validPos)
+					if self.loco then self.loco:SetVelocity(vector_origin) end
+					self:InvalidatePath()
+					self:ClearStuck()
+					return true
+				end
+			end
+
+			if self._cwPendingRemoval then return false end
+			if self._cwNextOOWStuckRetry and curTime < self._cwNextOOWStuckRetry then
+				return false
+			end
+			self._cwNextOOWStuckRetry = curTime + 0.4
+			self._cwOOWStuckFails = (self._cwOOWStuckFails or 0) + 1
+			if pos.z <= -16000 or self._cwOOWStuckFails >= 3 then
+				self._cwPendingRemoval = true
+				timer.Simple(0, function()
+					if IsValid(self) then
+						self:Remove()
+					end
+				end)
+				return false
+			end
+			return false
+		else
+			self._cwOOWStuckFails = nil
+			if self._cwNextStuckRecovery and curTime < self._cwNextStuckRecovery then
+				self:ClearStuck()
+				return true
+			end
+
+			self._cwNextStuckRecovery = curTime + 1.0
+			local area = navmesh.GetNearestNavArea(pos, true, 500, true, false)
+			if IsValid(area) then
+				local closest = area:GetClosestPointOnArea(pos)
+				local dx, dy = closest.x - pos.x, closest.y - pos.y
+				if (closest - pos):LengthSqr() > 256 and (dx * dx + dy * dy) <= 36864 and math.abs(closest.z - pos.z) <= 64 then
+					local validPos = closest + Vector(0, 0, 8)
+					if CanOccupyPos(self, validPos) then
+						local mins, maxs = self:GetCollisionBounds()
+						local hullClear = util.TraceHull({
+							start = pos + Vector(0, 0, 8),
+							endpos = validPos,
+							filter = self,
+							mins = mins,
+							maxs = maxs,
+							mask = MASK_NPCSOLID
+						})
+						local bClear = (not hullClear.Hit and not hullClear.StartSolid)
+						if not bClear and hullClear.StartSolid then
+							local brushClear = util.TraceHull({
+								start = pos + Vector(0, 0, 8),
+								endpos = validPos,
+								filter = self,
+								mins = mins,
+								maxs = maxs,
+								mask = MASK_NPCSOLID_BRUSHONLY
+							})
+							bClear = (not brushClear.Hit and not brushClear.StartSolid)
+						end
+						if bClear then
+							self._cwNextStuckRecovery = curTime + 1.5
+							self:SetPos(validPos)
+							if self.loco then self.loco:SetVelocity(vector_origin) end
+							self:InvalidatePath()
+						end
+					end
+				end
+			end
+		end
+
 		self:ClearStuck()
+		return true
+	end
+
+	function ENT:OnStuck()
+		local pos = self:GetPos()
+		if not util.IsInWorld(pos) or pos.z <= -16000 then
+			self:HandleStuck()
+		end
 	end
 
 	-- A function to make an NPC bash down a door. bgt change

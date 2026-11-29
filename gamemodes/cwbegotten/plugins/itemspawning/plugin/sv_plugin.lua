@@ -120,8 +120,8 @@ end;
 -- A function to get whether a position is clear of players and other items.
 function cwItemSpawner:IsAreaClear(position, bContainer)
 	--if (!bContainer) then
-		for k, v in pairs (ents.FindInSphere(position, 512)) do
-			if (v:IsPlayer()) then
+		for _, v in _player.Iterator() do
+			if (v:GetPos():DistToSqr(position) <= 262144) then
 				--print("Returning false for position: "..tostring(position));
 				--print("Player found is: "..v:Name());
 				return false;
@@ -544,7 +544,16 @@ function cwItemSpawner:SpawnSupercrate()
 			end
 			
 			for i = 1, math.random(self.SuperCrateNumItems.min, self.SuperCrateNumItems.max) do
-				local randomItem = self:SelectItem(nil, true);
+				-- Reroll a failed loot roll so crates are not spawned short of items or empty.
+				local randomItem;
+				
+				for attempt = 1, 5 do
+					randomItem = self:SelectItem(nil, true);
+					
+					if randomItem then
+						break;
+					end
+				end
 				
 				if randomItem then
 					local itemInstance = item.CreateInstance(randomItem);

@@ -58,8 +58,8 @@ function COMMAND:OnRun(player, arguments)
 				end;
 			end;
 			
-			if target.cwPassword then
-				Schema:EasyText(player, "grey", "["..self.name.."] You cannot static passworded containers! Note that passworded containers are already persistent.");
+			if target.cwPassword or target.cwInventory or (cwStorage and cwStorage.storage and cwStorage.storage[target]) then
+				Schema:EasyText(player, "grey", "["..self.name.."] You cannot static storage containers! Note that persistent containers are already saved separately.");
 
 				return;
 			end
@@ -67,7 +67,7 @@ function COMMAND:OnRun(player, arguments)
 			table.insert(cwStaticEnts.staticEnts, target);
 			cwStaticEnts:SaveStaticEnts();
 
-			Schema:EasyText(player, "cornflowerblue", "["..self.name.." You have added a static entity.");		
+			Schema:EasyText(player, "cornflowerblue", "["..self.name.."] You have added a static entity.");		
 		else
 			Schema:EasyText(player, "grey", "["..self.name.."] You cannot static this entity!");
 		end;

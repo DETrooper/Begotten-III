@@ -765,7 +765,7 @@ local function Guarding(ent, dmginfo)
 						if attacker:IsPlayer() and enemyattacktable["poisedamage"] then
 							--print("PRE MODIFIER POISE DAMAGE: "..enemyattacktable["poisedamage"]);
 							
-							if attacker:GetNetVar("Riposting") == true then
+							if attacker:GetNetVar("Riposting") == true and ent:GetNetVar("Parried") and ent == attacker.parryTarget then
 								attacker.enemypoise = (((enemyattacktable["poisedamage"]) * 3) * poiseDamageModifier)
 							elseif attacker:GetNetVar("ThrustStance") == true then
 								attacker.enemypoise = (((enemyattacktable["poisedamage"]) * (enemyattacktable["altattackpoisedamagemodifier"])) * poiseDamageModifier)

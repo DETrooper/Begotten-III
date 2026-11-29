@@ -48,6 +48,18 @@ function Clockwork.storage:Query(player, key, default)
 end
 
 -- A function to close storage for a player.
+local function ScheduleStorageDirtyFlush()
+	if (!Clockwork.ShuttingDown and cwStorage and cwStorage.SaveStorage) then
+		if not timer.Exists("cwStorageDirtyFlush") then
+			timer.Create("cwStorageDirtyFlush", 30, 1, function()
+				if (!Clockwork.ShuttingDown and cwStorage and cwStorage.SaveStorage) then
+					cwStorage:SaveStorage();
+				end;
+			end);
+		end;
+	end;
+end;
+
 function Clockwork.storage:Close(player, bServer)
 	local storageTable = player:GetStorageTable()
 	local OnClose = self:Query(player, "OnClose")
@@ -56,6 +68,11 @@ function Clockwork.storage:Close(player, bServer)
 	if (storageTable and OnClose) then
 		OnClose(player, storageTable, entity)
 	end
+
+	if (IsValid(entity) and entity.cwStorageDirty and cwStorage and cwStorage.storage and cwStorage.storage[entity]) then
+		entity.cwStorageDirty = nil;
+		ScheduleStorageDirtyFlush();
+	end;
 
 	--if (!bServer) then
 		netstream.Start(player, "StorageClose", true)
@@ -75,8 +92,12 @@ function Clockwork.storage:GetWeight(player)
 			weight = 0
 		end
 
-		for k, v in pairs(Clockwork.inventory:GetAsItemsList(inventory)) do		
-			weight = weight + (math.max((v.storageWeight or v.weight), 0))
+		for k, v in pairs(Clockwork.inventory:GetAsItemsList(inventory)) do
+			local itemWeight = tonumber(v.storageWeight or v.weight) or 0
+			if (istable(v.inventory)) then
+				itemWeight = itemWeight + (Clockwork.inventory:CalculateWeight(v.inventory) or 0)
+			end
+			weight = weight + math.max(itemWeight, 0)
 		end
 
 		return weight
@@ -174,6 +195,11 @@ function Clockwork.storage:UpdateCash(player, cash)
 					end
 				end
 			end
+
+			if (not istable(cash) and IsValid(storageTable.entity) and cwStorage and cwStorage.storage and cwStorage.storage[storageTable.entity]) then
+				storageTable.entity.cwStorageDirty = true;
+				ScheduleStorageDirtyFlush();
+			end;
 		end
 	end
 end
@@ -312,6 +338,14 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 	local storageTable = player:GetStorageTable()
 	if (!storageTable) then return false end
 
+	local curTime = CurTime();
+	if not bMultiple and player.cwLastStorageAction and player.cwLastStorageAction > curTime then
+		return false;
+	end;
+	if not bMultiple then
+		player.cwLastStorageAction = curTime + 0.05;
+	end;
+
 	local inventory = self:Query(player, "inventory")
 	if (!self:CanGiveTo(player, itemTable)) then
 		return false
@@ -322,8 +356,11 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 	end
 
 	if (!storageTable.entity or !storageTable.entity:IsPlayer()) then
-		local weight = itemTable.storageWeight or itemTable.weight
-		local space = itemTable.storageSpace or itemTable.space
+		local weight = tonumber(itemTable.storageWeight or itemTable.weight) or 0
+		if (istable(itemTable.inventory)) then
+			weight = weight + (Clockwork.inventory:CalculateWeight(itemTable.inventory) or 0)
+		end
+		local space = tonumber(itemTable.storageSpace or itemTable.space) or 0
 
 		if ((self:GetWeight(player) + math.max(weight, 0) > storageTable.weight)
 		or (self:GetSpace(player) + math.max(space, 0) > storageTable.space)) then
@@ -337,14 +374,47 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 	bCanGiveStorage = !storageTable.CanGiveItem or storageTable.CanGiveItem(player, storageTable, itemTable)
 	if (bCanGiveStorage == false) then return false end
 
-	if (storageTable.entity and storageTable.entity:IsPlayer() and !storageTable.entity:GiveItem(itemTable)) then
-		return false
-	end
-
-	hook.Run("PlayerGiveToStorage", player, storageTable, itemTable)
-	Clockwork.inventory:AddInstance(inventory, itemTable)
+	if storageTable.entity ~= nil and not IsValid(storageTable.entity) then
+		self:Close(player, true);
+		return false;
+	end;
+	local bIsPlayerTarget = IsValid(storageTable.entity) and storageTable.entity:IsPlayer();
 
 	if !bMultiple then
+		if (bIsPlayerTarget) then
+			local itemWeight = tonumber(itemTable.weight) or 0;
+			if (istable(itemTable.inventory)) then
+				itemWeight = itemWeight + (Clockwork.inventory:CalculateWeight(itemTable.inventory) or 0);
+			end;
+			local itemSpace = tonumber(itemTable.space) or 0;
+			if (not storageTable.entity:CanHoldWeight(itemWeight) or not storageTable.entity:CanHoldSpace(itemSpace)) then
+				return false;
+			end;
+		end;
+
+		if not player:HasItemInstance(itemTable) or not player:TakeItem(itemTable) then
+			return false;
+		end;
+
+		if (bIsPlayerTarget) then
+			if (!storageTable.entity:GiveItem(itemTable)) then
+				player:GiveItem(itemTable, true);
+				return false;
+			end;
+			storageTable.entity._cwNextInvFullCheck = 0;
+		else
+			Clockwork.inventory:AddInstance(inventory, itemTable);
+		end;
+		player._cwNextInvFullCheck = 0;
+
+		hook.Run("PlayerGiveToStorage", player, storageTable, itemTable)
+
+		local entity = self:Query(player, "entity");
+		if (IsValid(entity) and cwStorage and cwStorage.storage and cwStorage.storage[entity]) then
+			entity.cwStorageDirty = true;
+			ScheduleStorageDirtyFlush();
+		end;
+
 		local definition = item.GetDefinition(itemTable, true)
 			definition.index = nil
 		local players = {}
@@ -358,8 +428,6 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 		netstream.Start(
 			players, "StorageGive", { index = itemTable.index, itemList = {definition}}
 		)
-
-		player:TakeItem(itemTable)
 
 		if (storageTable.OnGiveItem and storageTable.OnGiveItem(player, storageTable, itemTable)) then
 			self:Close(player)
@@ -375,6 +443,23 @@ function Clockwork.storage:GiveTo(player, itemTable, bMultiple)
 		end
 
 		hook.Run("PostPlayerGiveToStorage", player, storageTable, itemTable)
+	else
+		if (bIsPlayerTarget and !storageTable.entity:GiveItem(itemTable)) then
+			return false
+		end
+
+		player._cwNextInvFullCheck = 0;
+		if (bIsPlayerTarget) then
+			storageTable.entity._cwNextInvFullCheck = 0;
+		else
+			Clockwork.inventory:AddInstance(inventory, itemTable)
+		end
+
+		if (IsValid(storageTable.entity) and !bIsPlayerTarget and cwStorage and cwStorage.storage and cwStorage.storage[storageTable.entity]) then
+			storageTable.entity.cwStorageDirty = true;
+			ScheduleStorageDirtyFlush();
+		end;
+		hook.Run("PlayerGiveToStorage", player, storageTable, itemTable)
 	end
 
 	return true
@@ -384,6 +469,14 @@ end
 function Clockwork.storage:TakeFrom(player, itemTable, bMultiple)
 	local storageTable = player:GetStorageTable()
 	if (!storageTable) then return false end
+
+	local curTime = CurTime();
+	if not bMultiple and player.cwLastStorageAction and player.cwLastStorageAction > curTime then
+		return false;
+	end;
+	if not bMultiple then
+		player.cwLastStorageAction = curTime + 0.05;
+	end;
 
 	local inventory = self:Query(player, "inventory")
 	local players = {}
@@ -403,15 +496,53 @@ function Clockwork.storage:TakeFrom(player, itemTable, bMultiple)
 	if (bCanTakeStorage == false) then return false end
 
 	if !bMultiple then
+		if storageTable.entity ~= nil and not IsValid(storageTable.entity) then
+			self:Close(player, true);
+			return false;
+		end;
+		local bIsPlayerTarget = IsValid(storageTable.entity) and storageTable.entity:IsPlayer();
+
+		-- Check the looter can carry it before removing it from the source (TakeItem force-unequips worn gear).
+		local itemWeight = tonumber(itemTable.weight) or 0;
+		-- A bag also carries the weight of everything inside it.
+		if (istable(itemTable.inventory)) then
+			itemWeight = itemWeight + (Clockwork.inventory:CalculateWeight(itemTable.inventory) or 0);
+		end;
+		local itemSpace = tonumber(itemTable.space) or 0;
+		if (not player:CanHoldWeight(itemWeight)) then
+			Schema:EasyText(player, "peru", "You can only carry up to four times your non-overencumbered carrying capacity!");
+			return false;
+		end;
+		if (not player:CanHoldSpace(itemSpace)) then
+			Schema:EasyText(player, "peru", "You do not have enough inventory space for that item!");
+			return false;
+		end;
+
+		if (bIsPlayerTarget) then
+			if (not storageTable.entity:HasItemInstance(itemTable) or not storageTable.entity:TakeItem(itemTable)) then
+				return false;
+			end;
+		else
+			if (not Clockwork.inventory:HasItemInstance(inventory, itemTable)) then
+				return false;
+			end;
+			Clockwork.inventory:RemoveInstance(inventory, itemTable);
+		end;
+
 		local bSuccess, fault = player:GiveItem(itemTable)
 
 		if (bSuccess) then	
+			player._cwNextInvFullCheck = 0;
 			hook.Run("PlayerTakeFromStorage", player, storageTable, itemTable)
 		
-			if (!storageTable.entity or !storageTable.entity:IsPlayer()) then
-				Clockwork.inventory:RemoveInstance(inventory, itemTable)
+			if (not bIsPlayerTarget) then
+				local entity = self:Query(player, "entity");
+				if (IsValid(entity) and cwStorage and cwStorage.storage and cwStorage.storage[entity]) then
+					entity.cwStorageDirty = true;
+					ScheduleStorageDirtyFlush();
+				end;
 			else
-				storageTable.entity:TakeItem(itemTable)
+				storageTable.entity._cwNextInvFullCheck = 0;
 			end
 				
 			for _, v in _player.Iterator() do
@@ -441,7 +572,15 @@ function Clockwork.storage:TakeFrom(player, itemTable, bMultiple)
 			
 			return true
 		else
-			Schema:EasyText(player, "peru", fault)
+			if (bIsPlayerTarget and IsValid(storageTable.entity)) then
+				storageTable.entity:GiveItem(itemTable, true);
+			elseif (not bIsPlayerTarget) then
+				Clockwork.inventory:AddInstance(inventory, itemTable);
+			end;
+			if fault then
+				Schema:EasyText(player, "peru", fault)
+			end;
+			return false, fault;
 		end
 	else
 		return true
@@ -470,3 +609,21 @@ function Clockwork.storage:UpdateByID(player, uniqueID, bRebuild)
 		netstream.Start(player, "StorageGive", {index = itemTable.index, itemList = itemList, bRebuild = bRebuild})
 	end
 end
+
+-- A function to close storage for all players viewing an entity.
+function Clockwork.storage:CloseEntity(entity)
+	if (!IsValid(entity)) then return; end;
+	for _, v in _player.Iterator() do
+		if (v:HasInitialized() and self:Query(v, "entity") == entity) then
+			self:Close(v, true);
+		end;
+	end;
+end;
+
+hook.Add("EntityRemoved", "Clockwork.storage:EntityRemoved", function(entity)
+	if (Clockwork.ShuttingDown or not IsValid(entity)) then return; end;
+	local class = entity:GetClass();
+	if (entity.cwInventory or entity.cwStorageTab or entity:IsPlayer() or (cwStorage and cwStorage.storage and cwStorage.storage[entity]) or class == "cw_shipment" or class == "cw_belongings" or class == "prop_ragdoll") then
+		Clockwork.storage:CloseEntity(entity);
+	end;
+end);

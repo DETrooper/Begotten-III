@@ -72,10 +72,11 @@ function ENT:BlacklistedNavAreas()
 end
 
 function ENT:GetPathGenerator()
+	local stepHeight = self.loco and self.loco:GetStepHeight() or 18
 	return function(area, fromArea, ladder, elevator, length)
 		if not IsValid(fromArea) then return 0 end
 		if self:IsNavAreaBlacklisted(area) then return -1 end
-		if not self.loco:IsAreaTraversable(area) then return -1 end
+		if not self.loco or not self.loco:IsAreaTraversable(area) then return -1 end
 		local dist = 0
 		if IsValid(ladder) then
 			if not self.ClimbLadders then return -1 end
@@ -102,7 +103,7 @@ function ENT:GetPathGenerator()
 		else
 			local height = fromArea:ComputeAdjacentConnectionHeightChange(area)
 			if height > 0 then
-				if height < self.loco:GetStepHeight() then
+				if height < stepHeight then
 					local res = self:OnComputePathStep(fromArea, area, height)
 					if res >= 0 then cost = cost + dist * res else return -1 end
 				elseif self.ClimbLedges then

@@ -57,7 +57,7 @@ function cwShacks:ShackPurchased(player, shack)
 					Clockwork.player:GiveSpawnWeapon(player, "cw_keys");
 					
 					self:NetworkShackData(PlayerCache or _player.GetAll());
-					--self:SaveShackData();
+					self:SaveShackData();
 					
 					Schema:EasyText(player, "olivedrab", "You have bought a property. It will be in your ownership until you expire or if your character has inactive for longer than one week. You may use /OpenStash to access your property's inventory, and the positive effects of /Sleep will be boosted depending on the quality of your property. You will now also spawn with 'Keys' to unlock and lock your property.");
 					Clockwork.kernel:PrintLog(LOGTYPE_GENERIC, player:Name().." has bought the property '"..k.."' for "..price.." coin! The treasury now sits at "..Schema.towerTreasury..".");
@@ -88,11 +88,11 @@ function cwShacks:ShackCoownerAdded(player, shack)
 			Clockwork.player:GiveDoorAccess(player, v.doorEnt, DOOR_ACCESS_BASIC);
 			Clockwork.player:GiveSpawnWeapon(player, "cw_keys");
 			
-			v.coowners = {};
+			v.coowners = v.coowners or {};
 			v.coowners[player:GetCharacterKey()] = player:Name();
 			
 			self:NetworkShackData(PlayerCache or _player.GetAll());
-			--self:SaveShackData();
+			self:SaveShackData();
 		
 			return;
 		end
@@ -115,7 +115,7 @@ function cwShacks:ShackCoownerRemoved(coownerKey, shack)
 			v.coowners[coownerKey] = nil;
 			
 			self:NetworkShackData(PlayerCache or _player.GetAll());
-			--self:SaveShackData();
+			self:SaveShackData();
 		
 			return;
 		end
@@ -169,7 +169,7 @@ function cwShacks:ShackSold(player, shack)
 					end
 					
 					self:NetworkShackData(PlayerCache or _player.GetAll());
-					--self:SaveShackData();
+					self:SaveShackData();
 					
 					Schema:EasyText(player, "olivedrab", "You have sold your property for "..Clockwork.kernel:FormatCash(price, nil, true).."!");
 					Clockwork.kernel:PrintLog(LOGTYPE_GENERIC, player:Name().." has sold the property '"..k.."' for "..price.." coin! The treasury now sits at "..Schema.towerTreasury..".");
@@ -215,7 +215,7 @@ function cwShacks:ShackForeclosed(player, shack)
 			Clockwork.entity:ClearProperty(v.doorEnt);
 			
 			self:NetworkShackData(PlayerCache or _player.GetAll());
-			--self:SaveShackData();
+			self:SaveShackData();
 			return;
 		end
 	end
@@ -238,7 +238,7 @@ function cwShacks:ShackStashOpen(player)
 	for k, v in pairs(self.shacks) do
 		if playerPos:WithinAABox(v.pos1, v.pos2) then
 			if v.owner then
-				if k == player:GetNetVar("shack") or player:IsAdmin() or v.coowners[characterKey] then
+				if k == player:GetNetVar("shack") or player:IsAdmin() or (v.coowners and v.coowners[characterKey]) then
 					--[[if IsValid(v.stashEnt) then
 						v.stashEnt:Remove();
 					end]]--
@@ -544,99 +544,123 @@ function cwShacks:LoadShackData()
 	if !self.shackData then
 		self.shackData = Clockwork.kernel:RestoreSchemaData("plugins/shacks/"..game.GetMap()) or {};
 		
-		local charactersTable = config.Get("mysql_characters_table"):Get()
-		local schemaFolder = Clockwork.kernel:GetSchemaFolder()
-		
+		local hasOwnedShack = false;
 		for k, v in pairs(self.shackData) do
 			if v.owner == "" then v.owner = nil end;
-			
 			if !v.owner then
 				self.shackData[k] = nil;
-				
-				continue;
 			else
 				if v.coowners == "" then v.coowners = nil end;
 				if v.stash == "" then v.stash = nil end;
 				if v.stashCash == "" then v.stashCash = nil end;
+				hasOwnedShack = true;
 			end
-			
-			local queryObj = Clockwork.database:Select(charactersTable)
-				queryObj:Callback(function(result)
-					if (Clockwork.database:IsResult(result)) then
-						local ownerFound = false;
-					
-						for k2, v2 in pairs(result) do
-							if v2._Key == v.owner and v2._LastPlayed then
-								local permakilled = false;
-								
-								if v2._Data then
-									local data = Clockwork.player:ConvertDataString(nil, v2._Data);
-									
-									if data then
-										permakilled = data["permakilled"];
-									end
-								end
-								
-								if tonumber(v2._LastPlayed) + cwShacks.expireTime > os.time() and permakilled ~= true then
-									cwShacks.shacks[k].owner = v.owner;
-									
-									if v.coowners then
-										local coowners = {};
-									
-										for _, v3 in ipairs(v.coowners) do
-											for k4, v4 in pairs(result) do
-												if v4._Key == v3 and v4._LastPlayed then
-													local permakilled2 = false;
-													
-													if v4._Data then
-														local data = Clockwork.player:ConvertDataString(nil, v4._Data);
-														
-														if data then
-															permakilled2 = data["permakilled"];
-														end
-													end
-													
-													if tonumber(v4._LastPlayed) + cwShacks.expireTime > os.time() and permakilled2 ~= true then
-														coowners[v4._Key] = v4._Name;
-														
-														break;
-													end
-												end
-											end
-										end
-									
-										cwShacks.shacks[k].coowners = coowners;
-									else
-										cwShacks.shacks[k].coowners = {};
-									end
-									
-									if v.stash then
-										cwShacks.shacks[k].stash = Clockwork.inventory:ToLoadable(v.stash);
-									end
+		end
 
-									cwShacks.shacks[k].stashCash = v.stashCash;
-									
-									ownerFound = true;
-									break;
-								end
-							end
-						end
-						
-						if !ownerFound then
-							print("No owner found for shack "..k.."!");
-							cwShacks.shacks[k].owner = nil;
-							cwShacks.shacks[k].stash = nil;
-							cwShacks.shacks[k].stashCash = nil;
-						else
-							print("Owner found for shack "..k.."!");
+		if not hasOwnedShack then return; end
+
+		local charactersTable = config.Get("mysql_characters_table"):Get()
+		local schemaFolder = Clockwork.kernel:GetSchemaFolder()
+
+		local neededKeys, neededList = {}, {};
+		for k, v in pairs(self.shackData) do
+			local ownerKey = tonumber(v.owner);
+			if ownerKey and !neededKeys[ownerKey] then
+				neededKeys[ownerKey] = true;
+				neededList[#neededList + 1] = tostring(math.floor(ownerKey));
+			end
+			if istable(v.coowners) then
+				for _, v3 in ipairs(v.coowners) do
+					local coKey = tonumber(v3);
+					if coKey and !neededKeys[coKey] then
+						neededKeys[coKey] = true;
+						neededList[#neededList + 1] = tostring(math.floor(coKey));
+					end
+				end
+			end
+		end
+
+		if #neededList == 0 then return; end
+
+		local queryObj = Clockwork.database:Select(charactersTable)
+			queryObj:Select("_Key");
+			queryObj:Select("_Name");
+			queryObj:Select("_LastPlayed");
+			queryObj:Select("_Data");
+			queryObj:Callback(function(result)
+				local charsByKey = {};
+				if (Clockwork.database:IsResult(result)) then
+					for _, row in pairs(result) do
+						if row._Key then
+							charsByKey[tostring(row._Key)] = row;
 						end
 					end
-				end);
-				
-				queryObj:Where("_Schema", schemaFolder)
-				queryObj:Where("_Key", v.owner)
-			queryObj:Execute()
-		end
+				end
+
+				local now = os.time();
+				for k, v in pairs(cwShacks.shackData) do
+					if !cwShacks.shacks[k] then continue; end
+					local ownerRow = v.owner and charsByKey[tostring(v.owner)];
+					local ownerFound = false;
+
+					if ownerRow and ownerRow._LastPlayed then
+						local permakilled = false;
+						if ownerRow._Data then
+							local data = Clockwork.player:ConvertDataString(nil, ownerRow._Data);
+							if data then
+								permakilled = data["permakilled"];
+							end
+						end
+
+						local ownerLastPlayed = tonumber(ownerRow._LastPlayed);
+						if ownerLastPlayed and ownerLastPlayed + cwShacks.expireTime > now and permakilled ~= true then
+							cwShacks.shacks[k].owner = tonumber(ownerRow._Key) or v.owner;
+
+							if istable(v.coowners) then
+								local coowners = {};
+								for _, v3 in ipairs(v.coowners) do
+									local coRow = charsByKey[tostring(v3)];
+									if coRow and coRow._LastPlayed then
+										local permakilled2 = false;
+										if coRow._Data then
+											local data = Clockwork.player:ConvertDataString(nil, coRow._Data);
+											if data then
+												permakilled2 = data["permakilled"];
+											end
+										end
+										local coLastPlayed = tonumber(coRow._LastPlayed);
+										if coLastPlayed and coLastPlayed + cwShacks.expireTime > now and permakilled2 ~= true then
+											coowners[tonumber(coRow._Key) or coRow._Key] = coRow._Name;
+										end
+									end
+								end
+								cwShacks.shacks[k].coowners = coowners;
+							else
+								cwShacks.shacks[k].coowners = {};
+							end
+
+							if v.stash then
+								cwShacks.shacks[k].stash = Clockwork.inventory:ToLoadable(v.stash);
+							end
+							cwShacks.shacks[k].stashCash = v.stashCash;
+							ownerFound = true;
+						end
+					end
+
+					if !ownerFound then
+						print("No owner found for shack "..k.."!");
+						cwShacks.shacks[k].owner = nil;
+						cwShacks.shacks[k].stash = nil;
+						cwShacks.shacks[k].stashCash = nil;
+					else
+						print("Owner found for shack "..k.."!");
+					end
+				end
+			end);
+
+			queryObj:Where("_Schema", schemaFolder)
+			queryObj.whereList[#queryObj.whereList + 1] = "`_Key` IN ("..table.concat(neededList, ",")..")";
+		queryObj:Execute()
 	end
 end
 
