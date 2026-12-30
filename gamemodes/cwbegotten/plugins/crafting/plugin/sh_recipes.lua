@@ -7977,7 +7977,7 @@ function cwRecipes:ClockworkInitialized()
 			["fine_steel_ingot"] = {amount = 2},
 		};
 		RECIPE.result = {
-			["voltist_archangel_exoskeleton"] = {amount = 1},
+			["voltist_stormchaser_exoskeleton"] = {amount = 1},
 		};
 		RECIPE.category = "Armor"
 		RECIPE.finishSound = "generic_ui/smelt_success_02.wav";
