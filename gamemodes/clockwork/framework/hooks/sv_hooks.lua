@@ -315,6 +315,16 @@ function GM:PlayerDisconnected(player)
 			end
 		end
 	end
+
+	if (player.cwCharacterList) then
+		for _, character in pairs(player.cwCharacterList) do
+			for _, itemList in pairs(character.inventory) do
+				for _, itemTable in pairs(itemList) do
+					item.RemoveInstance(itemTable.itemID, true)
+				end
+			end
+		end
+	end
 end
 
 -- Called when Clockwork has initialized.
@@ -2738,7 +2748,7 @@ function GM:EntityRemoved(entity)
 
 			allProperty[entIndex] = nil
 
-			if (entity:GetClass() == "csItem") then
+			if (entity:GetClass() == "cw_item" and entity.cwItemTable) then
 				item.RemoveItemEntity(entity)
 			end
 		end

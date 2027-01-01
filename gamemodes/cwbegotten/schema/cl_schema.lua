@@ -123,6 +123,8 @@ PrecacheParticleSystem("env_fire_large");
 function Schema:CheapleFollows(position_override)
 	local target = LocalPlayer();
 	
+	self:ClearCheaple();
+
 	statichitman = ClientsideModel("models/humans/group01/male_cheaple.mdl");
 	
 	if !IsValid(statichitman) then

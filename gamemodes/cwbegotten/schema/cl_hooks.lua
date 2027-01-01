@@ -4269,42 +4269,122 @@ function Schema:ModifyItemMarkupTooltip(category, maximumWeight, weight, conditi
 end
 
 function Schema:ClockworkInitialized()
-	Clockwork.directory:AddCategory("Faiths", "Faith is an integral part of Begotten III, as nearly all of Begotten's gameplay elements and story revolve around it. God has committed suicide, and no one left alive is pure, but that has not stopped what little that remains of humanity from looking to their gods in hope of salvation. After all, those without it have been targeted by the Undergod, and subsequently the Begotten. Each faith has its own rituals and major faction(s) associated with it.")
-	Clockwork.directory:AddCategory("Mechanics", "Distinguishing Begotten III from its other text-based roleplay peers is its myriad gameplay mechanics. Character needs such as hunger and thirst form the backbone of your character's goal to stay alive. The beliefs system rewards those who survive longest with a means to increase their power and abilities. Crafting and resource gathering form the engine of every faction's economy. The medical system simulates disease and injuries to characters.\n\nBegotten III also features a comprehensive melee combat system.\n\nUltimately, while you are free to play Begotten in almost any way you see fit, mastering all of its mechanics is essential to survival in the Wasteland.")
+	Clockwork.directory:AddCategory("Faiths", "Nearly all of Begotten's gameplay elements and its story revolve around faith. God has committed suicide, and no one left alive is pure, but that has not stopped what little that remains of humanity from looking to their gods in hope of salvation. After all, those without it have been targeted by the Undergod, and subsequently the Begotten. Each faith has its own rituals and major faction(s) associated with it.")
+	--Clockwork.directory:AddCategory("Mechanics", "Distinguishing Begotten III from its other text-based roleplay peers is its myriad gameplay mechanics. Character needs such as hunger and thirst form the backbone of your character's goal to stay alive. The beliefs system rewards those who survive longest with a means to increase their power and abilities. Crafting and resource gathering form the engine of every faction's economy. The medical system simulates disease and injuries to characters.\n\nBegotten III also features a comprehensive melee combat system.\n\nUltimately, while you are free to play Begotten in almost any way you see fit, mastering all of its mechanics is essential to survival in the Wasteland.")
+end
+
+function Schema:DirectoryOpenPage(panel, pageName, subpageName)
+	if pageName ~= "Faiths" or subpageName then return end;
+	
+	local panelList = panel.panelList;
+	local width = panelList:GetWide() - (panelList:GetPadding() * 2) - 13;
+	local boxColor = Color(32, 0, 0, 245);
+	local introText = markup.Parse("<font=manifestoContent><colour=209,209,209>"..markup.Escape(Clockwork.directory.stored["Faiths"].description).."</colour></font>", width - 16);
+	local intro = vgui.Create("DPanel", panel);
+	
+	intro:SetTall(introText:GetHeight() + 16);
+	
+	function intro:Paint(w, h)
+		draw.RoundedBox(8, 0, 0, w, h, boxColor);
+		introText:Draw(8, 8);
+	end
+	
+	panelList:AddItem(intro);
+	
+	for k, v in SortedPairsByMemberValue(self.faiths:GetFaiths(), "name") do
+		local beliefTree = cwBeliefs and cwBeliefs:FindBeliefTreeByID(v.uniqueID);
+		local text = "<font=manifestoContent><colour=209,209,209>"..markup.Escape(v.description).."</colour></font>\n\n<font=manifestoContentHeader><colour=200,0,0>Subfaiths</colour></font>";
+		
+		for i, subfaith in ipairs(v.subfaiths) do
+			text = text.."\n<font=manifestoContentSubtitle><colour=200,0,0>"..subfaith.."</colour></font>";
+			
+			if beliefTree then
+				for i2, column in ipairs(beliefTree.beliefs) do
+					for uniqueID, belief in pairs(column) do
+						if belief.subfaith == subfaith and belief.row == 1 then
+							text = text.."\n<font=manifestoContent><colour=209,209,209>"..markup.Escape(belief.quote).."\n</colour></font>";
+						end
+					end
+				end
+			end
+		end
+		
+		local faithText = markup.Parse(text, width - 16);
+		local faithInfo = vgui.Create("DPanel", panel);
+		local faithBanner = vgui.Create("DImage", faithInfo);
+		local height = faithText:GetHeight() + 182;
+		
+		faithBanner:SetSize(480, 150);
+		faithBanner:SetPos((width - 480) / 2, 8);
+		faithBanner:SetImage(v.image);
+		
+		if beliefTree then
+			local treePanel = cwBeliefs:CreateDirectoryTree(faithInfo, beliefTree, math.min((width - 16) / 771, 1), pageName);
+			
+			treePanel:SetPos((width - treePanel:GetWide()) / 2, height);
+			height = height + treePanel:GetTall() + 8;
+		end
+		
+		faithInfo:SetTall(height);
+		
+		function faithInfo:Paint(w, h)
+			draw.RoundedBox(8, 0, 0, w, h, boxColor);
+			faithText:Draw(8, 166);
+		end
+		
+		panelList:AddItem(faithInfo);
+	end
 end
 
 function Schema:DirectoryOpenHomePage(panel)
-	local WIPLabel = vgui.Create("DLabel", panel);
+	local panelList = panel.panelList;
+	local width = panelList:GetWide() - (panelList:GetPadding() * 2) - 13;
+	local boxColor = Color(32, 0, 0, 245);
+	local hoverColor = Color(80, 0, 0, 245);
+	local introText = markup.Parse("<font=manifestoContentHeader><colour=200,0,0>Begotten III</colour></font>\n<font=manifestoContent><colour=209,209,209>God has committed suicide, and the Empire of Light is no more. What little remains of humanity clings to life in the Wasteland, hunted by the Undergod and His Begotten, yet it still finds the time to slaughter itself over faith and the scraps of the old world.\n\nYou are one of those unfortunate enough to endure in this hellscape. You must eat, drink and sleep to stay alive, tend to your wounds before they fester, and keep hold of what little sanity you have left. Scavenge and craft what you need, or take it from someone less deserving. Powder and steel settle most arguments here, and those who live long enough to learn from it grow stronger through their beliefs.\n\nThere is no right way to play. Serve a faction or serve yourself, preach, trade, hunt or murder. Few stories in the Wasteland end well, so make yours one worth telling.</colour></font>", width - 16);
+	local intro = vgui.Create("DPanel", panel);
 	
-	WIPLabel:SetText("THE MANIFESTO IS A WORK IN PROGRESS!");
-	WIPLabel:SetFont("manifestoContentHeader");
-	WIPLabel:SetTextColor(Color(255, 20, 20));
-	WIPLabel:SizeToContents();
+	intro:SetTall(introText:GetHeight() + 16);
 	
-	panel.panelList:AddItem(WIPLabel);
+	function intro:Paint(w, h)
+		draw.RoundedBox(8, 0, 0, w, h, boxColor);
+		introText:Draw(8, 8);
+	end
 	
-	local videoLabel = vgui.Create("DLabel", panel);
+	panelList:AddItem(intro);
 	
-	videoLabel:SetText("Featured Video:");
-	videoLabel:SetFont("manifestoContentHeader");
-	videoLabel:SizeToContents();
-	
-	panel.panelList:AddItem(videoLabel)
-	
-	local video = vgui.Create("cwVideoPanel");
-	
-	video:SetSize(720, 380);
-	video:SetURL();
-	
-	panel.panelList:AddItem(video)
-
 	local beginnersLabel = vgui.Create("DLabel", panel);
 	
-	beginnersLabel:SetText("Beginner's Guide:");
+	beginnersLabel:SetText("Beginner's Guide");
 	beginnersLabel:SetFont("manifestoContentHeader");
 	beginnersLabel:SizeToContents();
 	
-	panel.panelList:AddItem(beginnersLabel);
+	panelList:AddItem(beginnersLabel);
+	
+	for i, v in ipairs({
+		{page = "Factions", text = "Anyone can begin as a Wanderer. The other factions must accept you first, and some will enlist Wanderers who prove themselves useful."},
+		{page = "Faiths", text = "Your faith decides which beliefs you can take, which opens up most of your rituals, and who will want you dead for it."},
+		{page = "Beliefs", text = "Earn faith by fighting, crafting, performing rituals and surviving in dangerous places, then spend your epiphanies on beliefs."},
+		{page = "Items", text = "Items have a large variety of uses. Some items can be equipped, others used as tools or in crafting, or otherwise consumed to provide some benefit."},
+		{page = "Commands", text = "Learn the commands for speaking, roleplaying and interacting with others."},
+	}) do
+		local guideText = markup.Parse("<font=manifestoContentSubtitle><colour=200,0,0>"..v.page.."</colour></font>\n<font=manifestoContent><colour=209,209,209>"..markup.Escape(v.text).."</colour></font>", width - 16);
+		local guideButton = vgui.Create("DButton", panel);
+		
+		guideButton:SetText("");
+		guideButton:SetTall(guideText:GetHeight() + 16);
+		
+		function guideButton:Paint(w, h)
+			draw.RoundedBox(8, 0, 0, w, h, self:IsHovered() and hoverColor or boxColor);
+			guideText:Draw(8, 8);
+		end
+		
+		function guideButton:DoClick()
+			Clockwork.directory.panel:OpenPage(v.page);
+		end
+		
+		panelList:AddItem(guideButton);
+	end
 end
 
 netstream.Hook("Archives", function(data)

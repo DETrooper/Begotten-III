@@ -3115,7 +3115,7 @@ local COMMAND = Clockwork.command:New("FireplaceAddFuel");
 					
 					if (itemTable and itemTable.fireplaceFuel) then
 						entity:AddFuel(itemTable);
-						player:TakeItem(itemTable);
+						player:TakeItem(itemTable, true);
 						return;
 					else
 						Schema:EasyText(player, "grey", "This is not a valid item to add to the campfire, or you do not have it!");
@@ -3960,7 +3960,7 @@ local COMMAND = Clockwork.command:New("CauldronAddWater");
 					end
 
 					player:EmitSound("apocalypse/cauldron/putin.mp3");
-					player:TakeItem(player:FindItemByID(uniqueID));
+					player:TakeItem(player:FindItemByID(uniqueID), true);
 
 					Clockwork.chatBox:AddInTargetRadius(player, "me", "pours water into the cauldron, filling it up.", player:GetPos(), Clockwork.config:Get("talk_radius"):Get() * 2);
 				else
@@ -4076,7 +4076,7 @@ local COMMAND = Clockwork.command:New("CauldronAddIngredient");
 
 						Clockwork.chatBox:AddInTargetRadius(player, "me", "splashes an item into the cauldron.", player:GetPos(), Clockwork.config:Get("talk_radius"):Get() * 2);
 
-						player:TakeItem(player:FindItemByID(itemID));
+						player:TakeItem(player:FindItemByID(itemID), true);
 					end;
 				end;
 			end;

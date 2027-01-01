@@ -286,7 +286,7 @@ local ITEM = Clockwork.item:New();
 								ladderPos.occupier = ladderEnt;
 								ladderEnt.occupyingPosition = player.ladderConstructing.index;
 								
-								player:TakeItem(self);
+								player:TakeItem(self, true);
 							end
 
 							player.ladderConstructing = nil;
@@ -329,6 +329,7 @@ local ITEM = Clockwork.item:New();
 	ITEM.weight = 0.3;
 	ITEM.description = "A snowdog. You can wear it as a hat..";
 	ITEM.uniqueID = "snowdog";
+	ITEM.hiddenFromManifesto = true;
 	ITEM.useText = "Wear"
 	-- Called when a player drops the item.
 	function ITEM:OnUse(player, position)

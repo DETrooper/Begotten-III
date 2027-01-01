@@ -8,8 +8,6 @@ if map == "rp_begotten3" then
 	if !cwDueling.arenas then
 		cwDueling.arenas = {
 			["bridge"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(11851.328125, -11511.490234, -6132.968750),
 				spawnAngles1 = Angle(0, -90, 0),
 				spawnPosition2 = Vector(11851.328125, -13267.906250, -6132.968750),
@@ -17,8 +15,6 @@ if map == "rp_begotten3" then
 				timeLimit = 300,
 			},
 			["hell"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(-11658.517578, -8087.519531, -12519.070313),
 				spawnAngles1 = Angle(0, -95, 0),
 				spawnPosition2 = Vector(-11807.810547, -9189.899414, -12513.865234),
@@ -26,8 +22,6 @@ if map == "rp_begotten3" then
 				timeLimit = 300,
 			},
 			["gore"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(-11563.854492, -11667.994141, 12062.031250),
 				spawnAngles1 = Angle(0, -135, 0),
 				spawnPosition2 = Vector(-12546.595703, -12689.111328, 12062.031250),
@@ -35,8 +29,6 @@ if map == "rp_begotten3" then
 				timeLimit = 300,
 			},
 			["silenthill"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(8948.405273, -13265.604492, -6185.968750),
 				spawnAngles1 = Angle(0, 90, 0),
 				spawnPosition2 = Vector(8947.118164, -12329.220703, -6185.968750),
@@ -44,8 +36,6 @@ if map == "rp_begotten3" then
 				timeLimit = 300,
 			},
 			["wasteland"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(14688.909180, -4705.298340, -2343.500244),
 				spawnAngles1 = Angle(0, -135, 0),
 				spawnPosition2 = Vector(13607.927734, -5839.170898, -2343.968750),
@@ -85,8 +75,6 @@ elseif map == "rp_begotten_redux" or map == "rp_scraptown" then
 	if !cwDueling.arenas then
 		cwDueling.arenas = {
 			["bridge"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(11851.328125, -11511.490234, -6132.968750),
 				spawnAngles1 = Angle(0, -90, 0),
 				spawnPosition2 = Vector(11851.328125, -13267.906250, -6132.968750),
@@ -94,8 +82,6 @@ elseif map == "rp_begotten_redux" or map == "rp_scraptown" then
 				timeLimit = 300,
 			},
 			["hell"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(-11658.517578, -8087.519531, -12519.070313),
 				spawnAngles1 = Angle(0, -95, 0),
 				spawnPosition2 = Vector(-11807.810547, -9189.899414, -12513.865234),
@@ -103,8 +89,6 @@ elseif map == "rp_begotten_redux" or map == "rp_scraptown" then
 				timeLimit = 300,
 			},
 			["silenthill"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(8948.405273, -13265.604492, -6185.968750),
 				spawnAngles1 = Angle(0, 90, 0),
 				spawnPosition2 = Vector(8947.118164, -12329.220703, -6185.968750),
@@ -159,8 +143,6 @@ elseif map == "rp_district21" then
 	if !cwDueling.arenas then
 		cwDueling.arenas = {
 			["bridge"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(11851.328125, -11511.490234, -6132.968750),
 				spawnAngles1 = Angle(0, -90, 0),
 				spawnPosition2 = Vector(11851.328125, -13267.906250, -6132.968750),
@@ -168,8 +150,6 @@ elseif map == "rp_district21" then
 				timeLimit = 300,
 			},
 			["hell"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(-11658.517578, -8087.519531, -12519.070313),
 				spawnAngles1 = Angle(0, -95, 0),
 				spawnPosition2 = Vector(-11807.810547, -9189.899414, -12513.865234),
@@ -177,8 +157,6 @@ elseif map == "rp_district21" then
 				timeLimit = 300,
 			},
 			["gore"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(-11563.854492, -11667.994141, 12062.031250),
 				spawnAngles1 = Angle(0, -135, 0),
 				spawnPosition2 = Vector(-12546.595703, -12689.111328, 12062.031250),
@@ -186,8 +164,6 @@ elseif map == "rp_district21" then
 				timeLimit = 300,
 			},
 			["silenthill"] = {
-				duelingPlayer1 = nil,
-				duelingPlayer2 = nil,
 				spawnPosition1 = Vector(8948.405273, -13265.604492, -6185.968750),
 				spawnAngles1 = Angle(0, 90, 0),
 				spawnPosition2 = Vector(8947.118164, -12329.220703, -6185.968750),

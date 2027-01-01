@@ -1782,10 +1782,21 @@ function PANEL:Init()
 		self.deathCauseLabel:SetText("Died under mysterious circumstances.");
 	end
 	
+	self.deathCauseLabel:SetWrap(true);
+	self.deathCauseLabel:SetAutoStretchVertical(true);
 	self.deathCauseLabel:SetTextColor(Color(200, 150, 150));
 	self.deathCauseLabel:SetFont("Decay_FormText");
-	self.deathCauseLabel:SizeToContents();
-	self.deathCauseLabel:SetPos((self.characterFrame:GetWide() / 2) - self.deathCauseLabel:GetWide() / 2, 117);
+	
+	local textWidth, textHeight = Clockwork.kernel:GetCachedTextSize("Decay_FormText", self.deathCauseLabel:GetText());
+
+	-- Restore button for admins can block the text.
+	if Clockwork.Client:IsAdmin() then
+		self.deathCauseLabel:SetWide(self.characterFrame:GetWide() / 1.666);
+		self.deathCauseLabel:SetPos((self.characterFrame:GetWide() / 2) - math.min(textWidth, self.characterFrame:GetWide() / 1.666) / 2, 124 - ((textWidth / (self.characterFrame:GetWide() / 1.666)) * 10));
+	else
+		self.deathCauseLabel:SetWide(self.characterFrame:GetWide() / 1.1);
+		self.deathCauseLabel:SetPos((self.characterFrame:GetWide() / 2) - math.min(textWidth, self.characterFrame:GetWide() / 1.1) / 2, 124 - ((textWidth / (self.characterFrame:GetWide() / 1.666)) * 10));
+	end
 	
 	local buttonMaterial = Material("begotten/ui/buttonrecolored.png")
 	

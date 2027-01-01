@@ -81,7 +81,7 @@ function ENT:OnRemove()
 		if self.cwInventory then
 			for k, v in pairs(self.cwInventory) do
 				for k2, v2 in pairs(v) do
-					item.RemoveInstance(k, true);
+					item.RemoveInstance(v2.itemID, true);
 				end
 			end
 		end

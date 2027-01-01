@@ -29,15 +29,6 @@ surface.CreateFont("manifestoBreadcrumbs", {
 	shadow 		= true
 });
 
-surface.CreateFont("manifestoBreadcrumbsURL", {
-	font		= "Day Roman",
-	size		= 24,
-	weight		= 500,
-	antialias 	= true,
-	shadow 		= true,
-	underline = true,
-});
-
 Clockwork.fonts:Add("manifestoContentHeader", {
 	font		= "Day Roman",
 	size		= 32,
@@ -212,44 +203,84 @@ end;
 
 function PANEL:OpenPage(...)
 	local args = {...};
+	local scroll = self.body.panelList.VBar:GetScroll();
 
-	for k, panel in pairs(self.body.panelList.Items) do
-		panel:Remove();
-	end
-	
-	self.body.panelList:CleanList();
+	self.body.panelList:Clear(true);
+	self.body.panelList.VBar:SetScroll(0);
 	
 	if !args[1] or args[1] == "" then
 		Schema:DirectoryOpenHomePage(self.body);
 	else
-		local pathText = vgui.Create("RichText", self.body);
+		local pathPanel = vgui.Create("Panel", self.body);
+		local path = {{text = "Home", page = ""}};
+		local x = 4;
 		
-		pathText:SetWide(self.body.panelList:GetWide() - self.body.panelList:GetPadding());
-		pathText:SetVerticalScrollbarEnabled(false);
-		
-		pathText:InsertColorChange(255, 20, 20, 255)
-		pathText:InsertClickableTextStart("");
-		pathText:AppendText("Home")
-		pathText:InsertClickableTextEnd();
-		
-		pathText:InsertColorChange(220, 220, 220, 255)
-		pathText:AppendText(" > ");
-		pathText:AppendText(args[1]);
-		
-		function pathText:PerformLayout()
-			self:SetUnderlineFont("manifestoBreadcrumbsURL");
-			self:SetFontInternal("manifestoBreadcrumbs");
+		if args[2] then
+			table.insert(path, {text = args[1], page = args[1]});
+			
+			if args[3] then
+				table.insert(path, {text = args[3], page = args[1]});
+			end
 		end
 		
-		function pathText:OnTextClicked(id)
-			Clockwork.directory.panel:OpenPage(id);
+		table.insert(path, {text = args[2] or args[1]});
+		
+		for i, v in ipairs(path) do
+			if i > 1 then
+				local separator = vgui.Create("DLabel", pathPanel);
+				
+				separator:SetText(" > ");
+				separator:SetFont("manifestoBreadcrumbs");
+				separator:SetTextColor(Color(220, 220, 220));
+				separator:SizeToContents();
+				separator:SetX(x);
+				
+				x = x + separator:GetWide();
+			end
+			
+			local pathText = vgui.Create("DLabel", pathPanel);
+			
+			pathText:SetText(v.text);
+			pathText:SetFont("manifestoBreadcrumbs");
+			pathText:SetTextColor(Color(220, 220, 220));
+			pathText:SizeToContents();
+			pathText:SetX(x);
+			
+			if v.page then
+				pathText:SetTextColor(Color(255, 20, 20));
+				pathText:SetMouseInputEnabled(true);
+				pathText:SetCursor("hand");
+				
+				function pathText:PaintOver(w, h)
+					surface.SetDrawColor(0, 0, 0, 255);
+					surface.DrawRect(1, h - 2, w - 1, 1);
+					surface.SetDrawColor(255, 20, 20, 255);
+					surface.DrawRect(0, h - 3, w - 1, 1);
+				end
+				
+				function pathText:DoClick()
+					Clockwork.directory.panel:OpenPage(v.page);
+				end
+			end
+			
+			x = x + pathText:GetWide();
+			pathPanel:SetTall(pathText:GetTall());
 		end
 		
-		pathText:SizeToContentsY();
-		
-		self.body.panelList:AddItem(pathText);
+		self.body.panelList:AddItem(pathPanel);
 		
 		hook.Run("DirectoryOpenPage", self.body, ...);
+		
+		if args[2] then
+			if self.lastPage ~= args[1] then
+				self.lastPage = args[1];
+				self.lastPageScroll = scroll;
+			end
+		elseif self.lastPage == args[1] then
+			self.body.panelList:InvalidateLayout(true);
+			self.body.panelList.VBar:SetScroll(self.lastPageScroll);
+			self.lastPage = nil;
+		end
 	end
 end
 

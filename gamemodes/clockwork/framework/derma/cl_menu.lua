@@ -18,7 +18,6 @@ local math = math;
 
 local GRADIENT = surface.GetTextureID("gui/gradient");
 local PANEL = {};
-local buttons = {};
 
 -- Called when the panel is initialized.
 function PANEL:Init()
@@ -373,7 +372,6 @@ function PANEL:Rebuild(change)
 					button:SetPos((((scrW - width / 2) - 256) + width / 2), ((scrH - height / 2) + imageHeight * 0.125));
 					button:SetSize(width, height);
 					button:SetText("Sack");
-					buttons[#buttons + 1] = button;
 					function button:Paint()
 						local width = self:GetWide();
 						local height = self:GetTall();
@@ -396,13 +394,11 @@ function PANEL:Rebuild(change)
 					button:SetPos(ScrW() - width - 40, height);
 					button:SetSize(width, height);
 					button:SetText("Settings");
-					buttons[#buttons + 1] = button;
 				elseif (string.find(string.upper(v.text), "MANIFESTO")) then
 					local width, height = Clockwork.kernel:GetCachedTextSize(smallTextFont, "Manifesto");
 					button:SetPos(ScrW() - width - 40, (height * 2) + 8);
 					button:SetSize(width, height);
 					button:SetText("Manifesto");
-					buttons[#buttons + 1] = button;
 				end;
 			end;
 			
@@ -692,21 +688,7 @@ function PANEL:Rebuild(change)
 		self.statusInfo.statusFrame.effectPanel:SetPadding(8);
 		self.statusInfo.statusFrame.effectPanel:SetPaintBackground(false);
 		
-		local statusEffects = {};
-		
-		hook.Run("ModifyStatusEffects", statusEffects);
-		
-		for i = 1, #statusEffects do
-			local statusEffect = statusEffects[i];
-			
-			local statusEffectLabel = vgui.Create("DLabel", self);
-			statusEffectLabel:SetText(statusEffect.text);
-			statusEffectLabel:SetTextColor(statusEffect.color);
-			statusEffectLabel:SetFont("Decay_FormText");
-			statusEffectLabel:SizeToContents();
-			
-			self.statusInfo.statusFrame.effectPanel:AddItem(statusEffectLabel);
-		end;
+		self.nextStatusCheck = nil;
 		
 		self.statusInfo.limbFrame:SetPos(0, 0);
 		self.statusInfo.iconFrame:SetPos(0, 256);
@@ -952,22 +934,24 @@ function PANEL:Think()
 				
 			hook.Run("ModifyStatusEffects", statusEffects);
 			
-			for k, v in pairs(self.statusInfo.statusFrame.effectPanel:GetItems()) do
-				if (IsValid(v)) then
-					v:Remove();
-				end;
-			end;
+			self.statusInfo.statusFrame.effectPanel:Clear(true);
 			
-			for i = 1, #statusEffects do
-				local statusEffect = statusEffects[i];
+			for i, statusEffect in ipairs(statusEffects) do
+				local statusEffectPanel = vgui.Create("Panel", self);
+				local statusEffectText;
 				
-				local statusEffectLabel = vgui.Create("DLabel", self);
-				statusEffectLabel:SetText(statusEffect.text);
-				statusEffectLabel:SetTextColor(statusEffect.color);
-				statusEffectLabel:SetFont("Decay_FormText");
-				statusEffectLabel:SizeToContents();
+				function statusEffectPanel:PerformLayout(w, h)
+					statusEffectText = markup.Parse("<font=Decay_FormText><colour="..markup.Color(statusEffect.color)..">"..markup.Escape(statusEffect.text).."</colour></font>", w);
+					self:SetTall(statusEffectText:GetHeight());
+				end
 				
-				self.statusInfo.statusFrame.effectPanel:AddItem(statusEffectLabel);
+				function statusEffectPanel:Paint(w, h)
+					if statusEffectText then
+						statusEffectText:Draw(0, 0);
+					end
+				end
+				
+				self.statusInfo.statusFrame.effectPanel:AddItem(statusEffectPanel);
 			end;
 			
 			self.nextStatusCheck = curTime + 0.5;

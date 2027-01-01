@@ -188,7 +188,7 @@ function cwSailing:OnNPCKilled(npc)
 			if IsValid(longshipEnt) and longshipEnt.spawnedNPCs then
 				for i2, v in ipairs(longshipEnt.spawnedNPCs) do
 					if v == npc:EntIndex() then
-						table.remove(longshipEnt.spawnedNPCs, i);
+						table.remove(longshipEnt.spawnedNPCs, i2);
 						break;
 					end
 				end
@@ -203,7 +203,7 @@ function cwSailing:EntityRemoved(npc)
 			if IsValid(longshipEnt) and longshipEnt.spawnedNPCs then
 				for i2, v in ipairs(longshipEnt.spawnedNPCs) do
 					if v == npc:EntIndex() then
-						table.remove(longshipEnt.spawnedNPCs, i);
+						table.remove(longshipEnt.spawnedNPCs, i2);
 						break;
 					end
 				end

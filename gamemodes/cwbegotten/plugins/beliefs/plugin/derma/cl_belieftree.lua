@@ -587,60 +587,6 @@ function PANEL:AddIcon(iconData)
 	Clockwork.kernel:CreateDermaToolTip(icon)
 end
 
--- A function to add a tree header title.
-function PANEL:AddHeader(headerData)
-	local name = headerData.name or ""
-	local parent = headerData.parent or nil
-	local tooltip = headerData.tooltip;
-	local color = headerData.color or Color(255, 255, 255)
-	local font = headerData.font or ""
-	
-	if (font == "" or !IsValid(parent)) then
-		return
-	end
-	
-	local width, height = parent:GetWide(), parent:GetTall()
-
-	if (tooltip and isfunction(tooltip) and name and name != "") then
-		local fontWidth = GetFontWidth(font, name)
-		local fontHeight = GetFontHeight(font, name)
-		local textPosition = (width * 0.5) - (fontWidth / 2)
-		
-		local backPanel = Clockwork.kernel:CreateDermaToolTip(vgui.Create("Panel", parent))
-		backPanel:SetPos(textPosition - 8, 10)
-		backPanel:SetSize(fontWidth + 16, fontHeight + 4)
-		backPanel:SetToolTipCallback(tooltip)
-		
-		-- Called when the panel is painted.
-		--[[function backPanel.Paint(self, width, height)
-			draw.RoundedBox(4, 0, 0, width, height, Color(0, 0, 0, 150))
-		end]]--
-		
-		if parent.noShadow then
-			local mainText = vgui.Create("DLabel", parent)
-			mainText:SetText(name)
-			mainText:SetFont(font)
-			mainText:SetPos(textPosition, 16)
-			mainText:SetTextColor(color)
-			mainText:SizeToContents()
-		else
-			local mainText = vgui.Create("DLabel", parent)
-			mainText:SetText(name)
-			mainText:SetFont(font)
-			mainText:SetPos(textPosition, 12)
-			mainText:SetTextColor(color)
-			mainText:SizeToContents()
-		
-			local shadowText = vgui.Create("DLabel", parent)
-			shadowText:SetText(name)
-			shadowText:SetFont(font)
-			shadowText:SetPos(textPosition + 2, 12 + 2)
-			shadowText:SetTextColor(Color(0, 0, 0, 150))
-			shadowText:SizeToContents()
-		end
-	end
-end
-
 -- A function to rebuild the panel.
 function PANEL:Rebuild(player, level, experience, beliefs, points, faith, highlightBelief)
 	--cwBeliefs:RegisterBackgroundBlur(self, SysTime())
@@ -775,49 +721,14 @@ function PANEL:RebuildBeliefTrees()
 			continue;
 		end
 		
-		local beliefTreePanel = vgui.Create("Panel", self)
+		local beliefTreePanel = cwBeliefs:CreateTreePanel(self, v, 1);
 		
 		-- Some manual centering for the bottom row, can't think of a better way to do this right now.
 		if v.order == 6 then
-			beliefTreePanel:SetSize(v.size.w + 3, v.size.h)
+			beliefTreePanel:SetWide(v.size.w + 3)
 		elseif v.order == 7 then
-			beliefTreePanel:SetSize(v.size.w + 4, v.size.h)
-		else
-			beliefTreePanel:SetSize(v.size.w, v.size.h)
+			beliefTreePanel:SetWide(v.size.w + 4)
 		end
-		
-		beliefTreePanel.texture = v.textures[1];
-		beliefTreePanel.buttons = {}
-		beliefTreePanel.uniqueID = v.uniqueID;
-		beliefTreePanel.color = v.color;
-		
-		beliefTreePanel.arrows = vgui.Create("DImage", beliefTreePanel)
-		beliefTreePanel.arrows:SetSize(v.size.w, v.size.h)
-		beliefTreePanel.arrows:SetImage("begotten/ui/menu/"..v.textures[2]..".png");
-		
-		-- Called when the panel is painted.
-		function beliefTreePanel:Paint(w, h)
-			cwBeliefs:DrawTreeBackground(0, 0, v.size.w, v.size.h, self);
-		end
-
-		local font = v.headerFontOverride or "nov_IntroTextSmallaaaaa";
-		
-		if v.headerFontOverride then
-			beliefTreePanel.noShadow = true;
-		end
-		
-		self:AddHeader({
-			name = v.name,
-			parent = beliefTreePanel,
-			font = font,
-			tooltip = function(frame)
-				frame:AddText(v.tooltip[1][1], v.tooltip[1][2], v.tooltip[1][3]);
-				frame:AddText(v.tooltip[2][1], v.tooltip[2][2]);
-				frame:AddText(v.tooltip[3][1], v.tooltip[3][2]);
-				frame:AddText(v.tooltip[4][1], v.tooltip[4][2]);
-			end,
-			color = v.color;
-		})
 		
 		local columnPositions = v.columnPositions;
 		local rowPositions = v.rowPositions;

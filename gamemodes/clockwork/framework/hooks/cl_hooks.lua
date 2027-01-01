@@ -53,18 +53,68 @@ function GM:ClockworkDirectoryRebuilt(panel)
 
 end
 
-function GM:DirectoryOpenPage(panel, ...)
-	local args = {...};
-	local pageName = args[1];
-	
+function GM:DirectoryOpenPage(panel, pageName, subpageName, factionName)
 	if pageName then
 		local colBlack = Color(0, 0, 0, 225);
+		local colBox = Color(32, 0, 0, 245);
 		local colRed = Color(200, 0, 0);
-		local colGreen = Color(0, 200, 0);
 		local panelList = panel.panelList;
 		local width = panelList:GetWide() - panelList:GetSpacing();
+		local contentWidth = panelList:GetWide() - (panelList:GetPadding() * 2) - 13;
 	
-		if pageName == "Factions" then
+		if !subpageName and (pageName == "Factions" or pageName == "Items" or pageName == "Commands" or pageName == "Flags") then
+			local introText = markup.Parse("<font=manifestoContent><colour=209,209,209>"..markup.Escape(Clockwork.directory.stored[pageName].description).."</colour></font>", contentWidth - 16);
+			local intro = vgui.Create("DPanel", panel);
+			
+			intro:SetTall(introText:GetHeight() + 16);
+			
+			intro.Paint = function(panel, w, h)
+				draw.RoundedBox(8, 0, 0, w, h, colBox);
+				introText:Draw(8, 8);
+			end
+			
+			panelList:AddItem(intro);
+		end
+	
+		if pageName == "Factions" and factionName then
+			for i, v in ipairs(Clockwork.faction.stored[factionName].subfactions) do
+				if v.name == subpageName then
+					local text = "<font=manifestoContentHeader><colour=200,0,0>"..v.name.."</colour></font>\n<font=manifestoContentSubtitle>"..markup.Escape(v.subtitle).."</font>\n\n<font=manifestoContent><colour=209,209,209>"..markup.Escape(v.description).."</colour>";
+					
+					if v.rivalry or v.attributes then
+						text = text.."\n";
+					end
+					
+					if v.rivalry then
+						text = text.."\n<colour=200,0,0>Rivalry with "..v.rivalry.."</colour>";
+					end
+					
+					if v.attributes then
+						for i2, attribute in ipairs(v.attributes) do
+							text = text.."\n<colour="..markup.Color(attribute[1])..">"..markup.Escape(attribute[2]).."</colour>";
+						end
+					end
+					
+					local subfactionText = markup.Parse(text.."</font>", contentWidth - 192);
+					local subfactionInfo = vgui.Create("DPanel", panel);
+					local factionLogo = vgui.Create("DImage", subfactionInfo);
+					
+					subfactionInfo:SetTall(math.max(subfactionText:GetHeight() + 16, 178));
+					factionLogo:SetImage("begotten/ui/charactermenu/"..string.lower(factionName)..".png");
+					factionLogo:SetSize(170, 170);
+					factionLogo:SetPos(4, 4);
+					
+					subfactionInfo.Paint = function(panel, w, h)
+						draw.RoundedBox(8, 0, 0, w, h, colBox);
+						subfactionText:Draw(184, 8);
+					end
+					
+					panelList:AddItem(subfactionInfo);
+					
+					break;
+				end
+			end
+		elseif pageName == "Factions" then
 			for k, v in SortedPairsByMemberValue(Clockwork.faction.stored, "name") do
 				if !v.hidden and !v.disabled then
 					local factionInfo = vgui.Create("DPanel", panel);
@@ -114,7 +164,7 @@ function GM:DirectoryOpenPage(panel, ...)
 							end
 							
 							subfactionText:InsertColorChange(255, 20, 20, 255)
-							subfactionText:InsertClickableTextStart(v.name.."_subfaction_"..subfactionTable.name);
+							subfactionText:InsertClickableTextStart(subfactionTable.name);
 							subfactionText:AppendText(subfactionTable.name);
 							subfactionText:InsertClickableTextEnd();
 						end
@@ -125,30 +175,109 @@ function GM:DirectoryOpenPage(panel, ...)
 						end
 						
 						function subfactionText:OnTextClicked(id)
-							Clockwork.directory.panel:OpenPage(id);
+							Clockwork.directory.panel:OpenPage(pageName, id, v.name);
 						end
 						
 						subfactionText:SetHeight(40);
 					end
 					
 					factionInfo.Paint = function(panel, w, h)
-						draw.RoundedBox(8, 0, 0, w, h, Color(32, 0, 0, 245));
+						draw.RoundedBox(8, 0, 0, w, h, colBox);
 					end
 					
 					panelList:AddItem(factionInfo);
 				end
 			end
+		elseif pageName == "Items" then
+			local colHover = Color(80, 0, 0, 245);
+			local categories = {};
+			local entries = {};
+			
+			for k, v in SortedPairsByMemberValue(item.GetAll(), "name") do
+				if !v.isBaseItem and !v.hiddenFromManifesto and v.name ~= "Item Base" then
+					categories[v.category] = categories[v.category] or {};
+					
+					table.insert(categories[v.category], v);
+				end
+			end
+			
+			if subpageName then
+				for i, v in ipairs(categories[subpageName]) do
+					table.insert(entries, {name = v.name, font = "manifestoContent", itemTable = v});
+				end
+			else
+				for k, v in SortedPairs(categories) do
+					local iconItem = v[1];
+					
+					for i, itemTable in ipairs(v) do
+						if itemTable.iconoverride then
+							iconItem = itemTable;
+							
+							break;
+						end
+					end
+					
+					table.insert(entries, {name = k, font = "manifestoContentSubtitle", itemTable = iconItem});
+				end
+			end
+			
+			local entryList = vgui.Create("Panel", panel);
+			local entryWidth = math.floor((contentWidth - 8) / 3);
+			
+			entryList:SetTall(math.ceil(#entries / 3) * 76);
+			
+			for i, v in ipairs(entries) do
+				local entryText = markup.Parse("<font="..v.font.."><colour=200,0,0>"..markup.Escape(v.name).."</colour></font>", entryWidth - 84);
+				local entry = vgui.Create("DButton", entryList);
+				local icon;
+				
+				entry:SetText("");
+				entry:SetSize(entryWidth, 72);
+				entry:SetPos(((i - 1) % 3) * (entryWidth + 4), math.floor((i - 1) / 3) * 76);
+				
+				entry.Paint = function(panel, w, h)
+					draw.RoundedBox(8, 0, 0, w, h, panel:IsHovered() and colHover or colBox);
+					entryText:Draw(76, h / 2, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER);
+				end
+				
+				if v.itemTable.iconoverride then
+					icon = vgui.Create("DImage", entry);
+					icon:SetImage(v.itemTable.iconoverride);
+				else
+					icon = vgui.Create("cwSpawnIcon", entry);
+					icon:SetModel(item.GetIconInfo(v.itemTable));
+				end
+				
+				icon:SetPos(4, 4);
+				icon:SetSize(64, 64);
+				icon:SetMouseInputEnabled(false);
+				
+				if subpageName then
+					entry:SetCursor("arrow");
+					Clockwork.kernel:CreateMarkupToolTip(entry);
+					entry:SetItemTable(v.itemTable);
+				else
+					entry.DoClick = function()
+						Clockwork.directory.panel:OpenPage(pageName, v.name);
+					end
+				end
+			end
+			
+			panelList:AddItem(entryList);
 		elseif pageName == "Commands" then
 			local importantCommandList = vgui.Create("DPanelList", panel);
 			local adminCommandList;
 			local commandList = vgui.Create("DPanelList", panel);
 			
 			importantCommandList:HideScrollbar();
+			importantCommandList:SetSpacing(panelList:GetSpacing());
 			importantCommandList:SetPaintBackground(false);
+			commandList:SetSpacing(panelList:GetSpacing());
 			commandList:SetPaintBackground(false);
 			
 			if Clockwork.Client:IsAdmin() then
 				adminCommandList = vgui.Create("DPanelList", panel);
+				adminCommandList:SetSpacing(panelList:GetSpacing());
 				adminCommandList:SetPaintBackground(false);
 				adminCommandList:HideScrollbar();
 			end
@@ -160,52 +289,38 @@ function GM:DirectoryOpenPage(panel, ...)
 			local height3 = 0;
 			
 			for k, v in SortedPairs(Clockwork.command.stored) do
-				local commandHolder = vgui.Create("DPanel", panel);
+				if !v.important and v.access ~= "b" and (!adminCommandList or !Clockwork.player:HasFlags(Clockwork.Client, v.access)) then
+					continue;
+				end
 				
-				commandHolder:SetWide(width);
+				local commandHolder = vgui.Create("DPanel", panel);
+				local commandTitle = "/"..v.name;
+				
+				if v.alias then
+					commandTitle = commandTitle.." (/"..table.concat(v.alias, ", /")..")";
+				end
+				
+				local commandText = markup.Parse("<font=manifestoContentSubtitle><colour=200,0,0>"..markup.Escape(commandTitle).."</colour></font>\n<font=manifestoContent><colour=209,209,209>"..markup.Escape(v.tip).."</colour></font>", contentWidth - 8);
+				
+				commandHolder:SetTall(commandText:GetHeight() + 4);
 				
 				commandHolder.Paint = function(panel, w, h)
 					draw.RoundedBox(2, 0, 0, w, h, colBlack);
+					commandText:Draw(4, 2);
 				end
-				
-				local commandTitle = vgui.Create("DLabel", commandHolder);
-				local commandDescription = vgui.Create("DLabel", commandHolder);
-				
-				commandTitle:SetWrap(true);
-				commandTitle:SetAutoStretchVertical(true);
-				commandTitle:SetWide(width - 8);
-				commandTitle:SetFont("manifestoContentSubtitle");
-				commandTitle:SetTextColor(colRed);
-				commandDescription:SetWide(width - 8);
-				commandDescription:SetWrap(true);
-				commandDescription:SetAutoStretchVertical(true);
-				commandDescription:SetFont("manifestoContent");
-				
-				if v.alias then
-					commandTitle:SetText("/"..v.name.." (/"..table.concat(v.alias, ", /")..")");
-				else
-					commandTitle:SetText("/"..v.name);
-				end
-				
-				commandTitle:SetX(4);
-				commandDescription:SetText(v.tip);
-				commandDescription:SetPos(4, commandTitle:GetY() + commandTitle:GetTall() + 2);
-				commandHolder:SetHeight(commandTitle:GetTall() + commandDescription:GetTall() + 2);
 				
 				if v.important then
 					importantCommandList:AddItem(commandHolder);
 					
-					height = height + commandHolder:GetTall();
+					height = height + commandHolder:GetTall() + panelList:GetSpacing();
 				elseif v.access ~= "b" then
-					if Clockwork.player:HasFlags(Clockwork.Client, v.access) then
-						adminCommandList:AddItem(commandHolder);
-						
-						height2 = height2 + commandHolder:GetTall();
-					end
+					adminCommandList:AddItem(commandHolder);
+					
+					height2 = height2 + commandHolder:GetTall() + panelList:GetSpacing();
 				else
 					commandList:AddItem(commandHolder);
 					
-					height3 = height3 + commandHolder:GetTall();
+					height3 = height3 + commandHolder:GetTall() + panelList:GetSpacing();
 				end
 			end
 
@@ -243,37 +358,20 @@ function GM:DirectoryOpenPage(panel, ...)
 		elseif pageName == "Flags" then
 			for k, v in SortedPairs(Clockwork.flag.stored) do
 				local flagHolder = vgui.Create("DPanel", panel);
+				local flagColor = "200,0,0";
 				
-				flagHolder:SetWide(width);
+				if Clockwork.player:HasFlags(Clockwork.Client, k) then
+					flagColor = "0,200,0";
+				end
+				
+				local flagText = markup.Parse("<font=manifestoContentSubtitle><colour="..flagColor..">"..markup.Escape("("..k..") "..v.name).."</colour></font>\n<font=manifestoContent><colour=209,209,209>"..markup.Escape(v.details).."</colour></font>", contentWidth - 8);
+				
+				flagHolder:SetTall(flagText:GetHeight() + 4);
 				
 				flagHolder.Paint = function(panel, w, h)
 					draw.RoundedBox(2, 0, 0, w, h, colBlack);
+					flagText:Draw(4, 2);
 				end
-				
-				local flagTitle = vgui.Create("DLabel", flagHolder);
-				local flagDescription = vgui.Create("DLabel", flagHolder);
-				
-				flagTitle:SetWrap(true);
-				flagTitle:SetAutoStretchVertical(true);
-				flagTitle:SetWide(width - 8);
-				flagTitle:SetFont("manifestoContentSubtitle");
-				
-				if Clockwork.player:HasFlags(Clockwork.Client, k) then
-					flagTitle:SetTextColor(colGreen);
-				else
-					flagTitle:SetTextColor(colRed);
-				end
-				
-				flagDescription:SetWide(width - 8);
-				flagDescription:SetWrap(true);
-				flagDescription:SetAutoStretchVertical(true);
-				flagDescription:SetFont("manifestoContent");
-				
-				flagTitle:SetText("("..k..") "..v.name);
-				flagTitle:SetX(4);
-				flagDescription:SetText(v.details);
-				flagDescription:SetPos(4, flagTitle:GetY() + flagTitle:GetTall() + 2);
-				flagHolder:SetHeight(flagTitle:GetTall() + flagDescription:GetTall() + 2);
 				
 				panelList:AddItem(flagHolder);
 			end
@@ -1535,21 +1633,10 @@ function GetFontHeight(font, text)
 	return textHeight;
 end;
 
-if (Clockwork.kernel.toolTips) then
-	for k, v in pairs (Clockwork.kernel.toolTips) do
-		if (IsValid(Clockwork.kernel.toolTips[k])) then
-			Clockwork.kernel.toolTips[k]:Remove();
-			Clockwork.kernel.toolTips[k] = nil;
-		end;
-	end;
-end;
+Clockwork.kernel:ClearToolTipPanels();
 
 -- A function to set up a tool tip.
 function Clockwork.kernel:SetupDermaToolTip(parent)
-	if (!self.toolTips) then
-		self.toolTips = {};
-	end;
-	
 	if (IsValid(Clockwork.kernel.ActiveItemMenu)) then
 		return;
 	end;
@@ -1570,8 +1657,6 @@ function Clockwork.kernel:SetupDermaToolTip(parent)
 	frame.isTooltip = true;
 
 	parent.tooltip = frame;
-	
-	self.toolTips[#self.toolTips + 1] = frame;
 	
 	if (parent.ToolTipTitle) then
 		frame:SetTitle(tostring(parent.ToolTipTitle));

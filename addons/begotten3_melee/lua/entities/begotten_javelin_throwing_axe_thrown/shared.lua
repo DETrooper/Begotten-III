@@ -60,13 +60,14 @@ if SERVER then
 				self.AttackTable = GetTable(self.Owner:GetActiveWeapon().AttackTable);
 				self.itemTable = item.GetByWeapon(self.Owner:GetActiveWeapon());
 				self.SticksInShields = self.Owner:GetActiveWeapon().SticksInShields;
+				self.thrownInDuel = self.Owner.opponent != nil;
 				self.ConditionLoss = self.Owner:GetActiveWeapon().ConditionLoss;
 				
 				if !self.itemTable then
 					self.itemTable = item.CreateInstance(self.Owner:GetActiveWeapon());
 				end
 			end
-		else
+		elseif !self.itemTable then
 			self.itemTable = item.CreateInstance("begotten_javelin_throwing_axe");
 		end
 
@@ -114,6 +115,12 @@ if SERVER then
 		
 		if self.InFlight then
 			self:EmitSound("weapons/throw_swing_03.wav", 80, 95);
+		end
+	end
+
+	function ENT:OnRemove()
+		if self.itemTable and !self.collided and !self.thrownInDuel then
+			item.RemoveInstance(self.itemTable.itemID, true);
 		end
 	end
 
@@ -382,6 +389,7 @@ if SERVER then
 					javelin.SticksInShields =  self.SticksInShields;
 					javelin.ConditionLoss = self.ConditionLoss;
 					javelin.itemTable = self.itemTable;
+					javelin.thrownInDuel = self.thrownInDuel;
 					javelin.deflected = true;
 					
 					if Ent:GetNetVar("Parry") then

@@ -117,7 +117,7 @@ if (SERVER) then
 					local reloadItem = self.Owner:GetItemInstance("ironclad_ammo_box");
 					
 					if reloadItem and self.gun:Reload() == true then
-						self.Owner:TakeItem(reloadItem);
+						self.Owner:TakeItem(reloadItem, true);
 					end
 				end
 			end

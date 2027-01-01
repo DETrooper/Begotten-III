@@ -1851,7 +1851,7 @@ concommand.Add("cw_SteamEngineRepair", function(player, cmd, args)
 								
 								if #scrapItems == 3 then
 									for i, v in ipairs(scrapItems) do
-										player:TakeItem(v);
+										player:TakeItem(v, true);
 									end
 									
 									entity:SetNWBool("broken", false);

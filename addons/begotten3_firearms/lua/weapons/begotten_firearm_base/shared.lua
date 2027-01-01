@@ -224,28 +224,18 @@ function SWEP:OnRemove()
 end
 
 function SWEP:RemoveModels()
-	if self.vRenderOrder then
-		for k, name in ipairs( self.vRenderOrder ) do
-			local v = self.VElements[name]
-			if (!v) then self.vRenderOrder = nil break end
-			
-			local model = v.modelEnt;
-			
-			if (v.type == "Model" and IsValid(model)) then
-				model:Remove();
+	if self.VElements then
+		for k, v in pairs(self.VElements) do
+			if IsValid(v.modelEnt) then
+				v.modelEnt:Remove();
 			end
 		end
 	end
 	
-	if self.wRenderOrder then
-		for k, name in pairs( self.wRenderOrder ) do
-			local v = self.WElements[name]
-			if (!v) then self.wRenderOrder = nil break end
-			
-			local model = v.modelEnt;
-
-			if (v.type == "Model" and IsValid(model)) then
-				model:Remove();
+	if self.WElements then
+		for k, v in pairs(self.WElements) do
+			if IsValid(v.modelEnt) then
+				v.modelEnt:Remove();
 			end
 		end
 	end

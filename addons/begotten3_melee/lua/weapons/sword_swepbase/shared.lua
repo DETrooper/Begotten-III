@@ -2899,6 +2899,8 @@ function SWEP:Initialize()
 	if CLIENT then
 		local weaponTable = weapons.GetStored(self:GetClass());
 		
+		self:RemoveModels();
+		
 		self.VElements = table.FullCopy(weaponTable.VElements);
 		self.WElements = table.FullCopy(weaponTable.WElements);
 		self.ViewModelBoneMods = table.FullCopy(self.ViewModelBoneMods);

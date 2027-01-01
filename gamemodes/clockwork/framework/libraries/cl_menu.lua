@@ -86,8 +86,9 @@ function Clockwork.menu:Create(setOpen)
 		self.panel = vgui.Create("cwMenu")
 
 		if (IsValid(self.panel)) then
-			self.panel:SetOpen(setOpen)
 			self.panel:MakePopup()
+			self.panel:SetPopupStayAtBack(true)
+			self.panel:SetOpen(setOpen)
 		end
 	end
 end

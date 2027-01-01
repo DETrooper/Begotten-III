@@ -1554,7 +1554,7 @@ function COMMAND:OnRun(player, arguments)
 					player:HandleXP(3);
 
 					if condition <= 0 then
-						player:TakeItem(techItemTable);
+						player:TakeItem(techItemTable, true);
 					else
 						techItemTable:SetCondition(condition);
 					end

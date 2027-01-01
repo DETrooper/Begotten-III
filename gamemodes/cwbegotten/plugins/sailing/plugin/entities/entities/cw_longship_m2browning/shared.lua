@@ -339,6 +339,8 @@ else
 		p:SetRollDelta(math.Rand(-3,3))
 		p:SetColor(255,255,255)
 		p:SetGravity( Vector( 0, 0, 100 )*math.Rand( .2, 1 ) )
+		
+		self.emitter:Finish()
 	end
 
 	function EFFECT:Think()
@@ -378,6 +380,12 @@ else
 	function ENT:Initialize()
 		self.emitter = ParticleEmitter( self:GetPos() )
 		self.emittime = CurTime()
+	end
+
+	function ENT:OnRemove(bFullUpdate)
+		if !bFullUpdate and self.emitter then
+			self.emitter:Finish()
+		end
 	end
 
 	local function fTime() return math.Clamp(FrameTime(), 1/60, 1) end

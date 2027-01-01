@@ -106,9 +106,9 @@ function cwBeliefs:PlayerThink(player, curTime, infoTable, alive, initialized, p
 					player:HandleTemperature(-20);
 
 					if player:HasItemByID("dirty_water_bucket") then
-						player:TakeItem(player:FindItemByID("dirty_water_bucket"));
+						player:TakeItem(player:FindItemByID("dirty_water_bucket"), true);
 					else
-						player:TakeItem(player:FindItemByID("purified_water_bucket"));
+						player:TakeItem(player:FindItemByID("purified_water_bucket"), true);
 					end
 
 					player:GiveItem(Clockwork.item:CreateInstance("empty_bucket"), true);

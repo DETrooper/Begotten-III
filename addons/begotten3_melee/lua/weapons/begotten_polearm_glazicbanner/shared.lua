@@ -137,6 +137,10 @@ function SWEP:Holster()
 		end
 	end
 	
+	if CLIENT then
+		self:RemoveModels();
+	end
+	
 	return true;
 end
 

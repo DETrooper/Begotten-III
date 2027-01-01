@@ -2108,7 +2108,7 @@ function playerMeta:UpdateInventory(uniqueID, count)
 				local count = math.Clamp(math.abs(count), 0, itemCount);
 
 				for i = 1, count do
-					self:TakeItem(self:FindItemByID(uniqueID));
+					self:TakeItem(self:FindItemByID(uniqueID), true);
 				end;
 			end;
 		end;
