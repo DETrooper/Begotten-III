@@ -15,7 +15,7 @@ ITEM.description = "Cast in the most pure Hellforged steel and adorned with fine
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFaiths = {"Faith of the Dark"};
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/genericmask";
+ITEM.overlay = "begotten/newoverlay/helms/spiceguard.png";
 ITEM.faction = "Children of Satan";
 
 ITEM.effectiveLimbs = {
@@ -84,7 +84,7 @@ ITEM.description = "A set of heavy armor forged in the fires of Hell, befitting 
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFaiths = {"Faith of the Dark"};
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/genericmask";
+ITEM.overlay = "begotten/newoverlay/helms/dreadarmor.png";
 ITEM.faction = "Children of Satan";
 
 ITEM.requiredbeliefs = {"hauberk"};
@@ -336,7 +336,7 @@ ITEM.description = "A set of metal plate armor adorned with spikes, its design o
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFaiths = {"Faith of the Dark"};
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/hellspike";
+ITEM.overlay = "begotten/newoverlay/helms/hellspike.png";
 ITEM.faction = "Children of Satan";
 
 ITEM.attributes = {"spiked"}
@@ -410,7 +410,7 @@ ITEM.description = "Hellforged Steel armor said to contain the bones of many sac
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFaiths = {"Faith of the Dark"};
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/wraithplate";
+ITEM.overlay = "begotten/newoverlay/helms/wraith.png";
 ITEM.faction = "Children of Satan";
 
 ITEM.attributes = {"fear"};
@@ -486,7 +486,7 @@ ITEM.description = "Heavy plate armor of Eastern Nigerii design. It is meant for
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFactions = {"Children of Satan"};
 ITEM.attributes = {"conditionless", "not_unequippable"};
-ITEM.overlay = "begotten/zomboverlay/new/immortal";
+ITEM.overlay = "begotten/newoverlay/helms/immortal.png";
 ITEM.faction = "Children of Satan";
 
 ITEM.requiredbeliefs = {"hauberk"};
@@ -676,7 +676,7 @@ ITEM.description = "Blackplate of the finest hellforged steel fitted to only the
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.requiredFaiths = {"Faith of the Dark"};
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/hellplate";
+ITEM.overlay = "begotten/newoverlay/helms/hellplate.png";
 ITEM.faction = "Children of Satan";
 ITEM.requiredRanks = {"Hell Baron"};
 

@@ -194,6 +194,7 @@ ITEM.weight = 7;
 ITEM.weightclass = "Medium";
 ITEM.description = "A set with a wolf's head draped over a conic and chainmasked helm, showing only the eyes. Worn by men of the Hill who swore an oath of eternal loyalty, who would sooner die than let the banners stop flying.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
+ITEM.overlay = "begotten/newoverlay/helms/hillkeeper.png";
 ITEM.excludedFactions = {"Goreic Warrior"};
 ITEM.faction = "Hillkeeper";
 ITEM.helmetIconOverride = "materials/begotten_apocalypse/ui/itemicons/hill_signifier.png"

@@ -1,4 +1,5 @@
 local overlay;
+local overlayMaterials = {};
 
 function PLUGIN:GetProgressBarInfoAction(action, percentage)
 	if (action == "putting_on_armor") then
@@ -35,7 +36,15 @@ function PLUGIN:RenderScreenspaceEffects()
 			end
 			
 			if overlay then
-				DrawMaterialOverlay(overlay, 0.1);
+				if !overlayMaterials[overlay] then
+					overlayMaterials[overlay] = Material(overlay, "smooth ignorez");
+				end
+				
+				if !overlayMaterials[overlay]:IsError() then
+					surface.SetDrawColor(255, 255, 255, 255);
+					surface.SetMaterial(overlayMaterials[overlay]);
+					surface.DrawTexturedRect(0, 0, ScrW(), ScrH());
+				end
 			end
 		end
 	end

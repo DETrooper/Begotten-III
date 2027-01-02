@@ -471,6 +471,7 @@ ITEM.weight = 7;
 ITEM.weightclass = "Medium";
 ITEM.description = "The golden and ornate armor of a Vexillifer, reinforced with fine steel and topped with a lion pelt and stoic iron mask.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
+ITEM.overlay = "begotten/newoverlay/helms/minotaur.png";
 ITEM.requiredFaiths = {"Faith of the Light"};
 ITEM.excludedFactions = {"Goreic Warrior"};
 ITEM.faction = "Gatekeeper";
@@ -1272,7 +1273,7 @@ ITEM.weightclass = "Light";
 ITEM.description = "Fine black robes with a beaked mask stuffed with odd-smelling herbs. It grafts its owner with a silhouette synonymous with death; the Plague has come for us all.";
 ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/goreminotaur";
+ITEM.overlay = "begotten/newoverlay/helms/plaguedoctor.png";
 
 ITEM.requiredbeliefs = {"plague_doctor"};
 
@@ -1458,7 +1459,7 @@ ITEM.type = "plate";
 ITEM.description = "An old set of armor, once belonging to a disgraced Knight of Sol. Although covered in tattered cloth that has hardly withstood the harsh conditions of the wasteland, the armor itself is in substantially better condition, with faded gold markings still visible.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/knighthelmet";
+ITEM.overlay = "begotten/newoverlay/helms/knight.png";
 
 ITEM.requiredbeliefs = {"hauberk"};
 
@@ -1844,7 +1845,7 @@ ITEM.type = "plate";
 ITEM.description = "Further augmented by increased steel thickness, this plate is armored to the standard of a Knight's armor set.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/gatekeeperhelmet";
+ITEM.overlay = "begotten/newoverlay/helms/heavygatekeeper.png";
 ITEM.faction = "Gatekeeper";
 
 ITEM.requiredbeliefs = {"hauberk"};
@@ -1915,7 +1916,7 @@ ITEM.type = "plate";
 ITEM.description = "A sturdy set of steel plate armor, scarred by constant battle and war.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.excludedFactions = {"Goreic Warrior"};
-ITEM.overlay = "begotten/zomboverlay/new/gatekeeperhelmet";
+ITEM.overlay = "begotten/newoverlay/helms/heavygatekeeper.png";
 ITEM.faction = "Gatekeeper";
 
 ITEM.requiredbeliefs = {"hauberk"};
@@ -1985,7 +1986,7 @@ ITEM.weightclass = "Heavy";
 ITEM.description = "The armor of a wasteland tyrant. It is fitted with crude steel plates and held together by scrap. This style of armor is often used by Scrapper Warlords who are paranoid of Voltist assassins.";
 ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
 ITEM.excludedSubfactions = {"Clan Gore", "Clan Harald", "Clan Reaver", "Clan Crast", "Clan Grock"};
-ITEM.overlay = "begotten/zomboverlay/new/genericmask";
+ITEM.overlay = "begotten/newoverlay/helms/oppressor.png";
 
 ITEM.requiredbeliefs = {"hauberk"};
 
@@ -2054,7 +2055,7 @@ ITEM.type = "plate";
 ITEM.description = "Plates of painted metal to be hooked into flesh. Rods to be plunged into the eyesockets and through the frontal lobe. Wings of metal; an insult to the faithful. All cobbled together with terrible wires, mismanaged to the point of insanity. Only an outright lunatic or a victim lacking free will would subject themselves to electrozombifcation.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.permanent = true; -- Cannot be unequipped.
-ITEM.overlay = "begotten/zomboverlay/voltyellow";
+ITEM.overlay = "begotten/newoverlay/helms/voltist.png";
 
 ITEM.attributes = {"conditionless", "double_jump", "not_unequippable", "night_vision", "thermal_vision"};
 ITEM.requiredbeliefs = {"yellow_and_black"};
@@ -2125,7 +2126,7 @@ ITEM.type = "plate";
 ITEM.description = "Plates of decaying metal to be hooked into flesh. Rods to be plunged into the eyesockets and through the frontal lobe. All cobbled together with terrible wires, mismanaged to the point of insanity. Only an outright lunatic or a victim lacking free will would subject themselves to electrozombifcation.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.permanent = true; -- Cannot be unequipped.
-ITEM.overlay = "begotten/zomboverlay/voltyellow";
+ITEM.overlay = "begotten/newoverlay/helms/voltist.png";
 
 ITEM.attributes = {"conditionless", "not_unequippable", "night_vision", "thermal_vision"};
 ITEM.requiredbeliefs = {"yellow_and_black"};
@@ -2192,7 +2193,7 @@ ITEM.type = "plate";
 ITEM.description = "Plates of painted metal to be hooked into flesh. Rods to be plunged into the eyesockets and through the frontal lobe. Glowing pylons that emit psionic mind-enslaving energy. Plated and cobbled with surprising efficiency, although extremely bulky and horribly uncomfortable to its host. This exoskeleton was clearly made for a Stormchaser, a technoheretic mastermind that hold a higher sense of free will and tactical forethough than their zombified peers.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
 ITEM.permanent = true; -- Cannot be unequipped.
-ITEM.overlay = "begotten/zomboverlay/voltyellow";
+ITEM.overlay = "begotten/newoverlay/helms/stormchaser.png";
 
 ITEM.attributes = {"conditionless", "electrified", "not_unequippable", "night_vision", "thermal_vision"};
 ITEM.requiredbeliefs = {"yellow_and_black", "hauberk"};
@@ -2506,7 +2507,7 @@ ITEM.weightclass = "Heavy";
 ITEM.type = "plate";
 ITEM.description = "Plate armor covered in holy cloth and blessed sigils. A helmet forged in Maximillian steel with gold engravings. It was meant for a powerful figure of Glazic faith.";
 ITEM.useSound = "armormovement/body-armor-b4.WAV.mp3";
-ITEM.overlay = "begotten/zomboverlay/new/grandknight";
+ITEM.overlay = "begotten/newoverlay/helms/grandknight.png";
 ITEM.requiredFactions = {"Holy Hierarchy"};
 ITEM.requiredRanks = {"Grand Knight"};
 ITEM.requiredbeliefs = {"hauberk"};

@@ -11,7 +11,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "An iron helmet mass-produced in an ancient era, now commonly used by the Holy Order of the Gatekeepers."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/gatekeeperhelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/gatekeeper.png";
 	ITEM.faction = "Gatekeeper";
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
@@ -45,7 +45,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.headReplacement = "models/begotten/heads/sol_bellhelm.mdl";
 	ITEM.description = "A holy iron bell to be permanently fitted around a flagellant's head. Once a technique of torture and humiliation; the bell would be repeatedly struck, deafening and disorienting the victim. Now the Orthodoxy wears this helm willingly, striking fear into the hearts of the sane."
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/genericmask";
+	ITEM.overlay = "begotten/newoverlay/helms/atonement.png";
 	
 	ITEM.attributes = {"conditionless", "not_unequippable", "deathknell", "fear"};
 	ITEM.requiredbeliefs = {"repentant", "hauberk"};
@@ -83,7 +83,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.headReplacement = "models/begotten/heads/sol_ironcladhelm.mdl";
 	ITEM.description = "An ironclad torture device that is bolted into the flayed faces of the accused. Inside the helm are various bloodied screws that can be further tightened to increase agony. It is now used by the flagellants of the Orthodoxy, who wear this torturous instrument to ensure their continued suffering."
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/genericmask";
+	ITEM.overlay = "begotten/newoverlay/helms/repentance.png";
 	
 	ITEM.attributes = {"conditionless", "not_unequippable", "bloodtoll", "fear"};
 	ITEM.requiredbeliefs = {"repentant", "hauberk"};
@@ -123,6 +123,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A rusty iron helmet that was famous in its time as the symbol of Lord Maximus' conquests, and perhaps even in times before that. Its sloping surfaces provide excellent protection by deflecting blows."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/morion.png";
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;
@@ -155,7 +156,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A crudely constructed steel helmet, its design obviously inspired by older Empire of Light designs."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/crudeplatehelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/crudeplate.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
@@ -258,6 +259,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.headReplacement = "models/begotten/heads/skintape_helmet.mdl";
 	ITEM.description = "The horrifying creation of a twisted mind, this mask is made from the face of a cannibalized victim. Although it has very little protective value, it is sure to strike fear into the hearts of the wearer's future meals."
 	ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/skintape.png";
 	ITEM.conditionScale = 2 -- item degrades 2x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.2;
 	
@@ -424,7 +426,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A makeshift helmet made of various scrap found from the Wasteland."
 	ITEM.excludedSubfactions = {"Clan Gore", "Clan Harald", "Clan Reaver", "Clan Crast", "Clan Grock"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/scraphelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/scrap.png";
 	
 	ITEM.conditionScale = 1 -- item degrades 1x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;
@@ -529,6 +531,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "An iron helmet atop a mail coif. It provides good protection except for the face."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/kettle.png";
 
 	ITEM.conditionScale = 0.75 -- item degrades 0.5x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;
@@ -563,6 +566,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A reinforced steel helmet with a nose guard, noted for its ease of production relative to its effectiveness."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/spangenhelm.png";
 
 	ITEM.conditionScale = 0.75 -- item degrades 0.5x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;
@@ -598,7 +602,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A more robust variant of the Gatekeeper Helmet made with fine steel."
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/gatekeeperhelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/gatekeeper.png";
 	ITEM.faction = "Gatekeeper";
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
@@ -637,7 +641,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.requiredFaiths = {"Faith of the Light"};
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/gatekeeperhelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/gatekeeper.png";
 	ITEM.faction = "Gatekeeper";
 	ITEM.requiredbeliefs = {"hauberk"};
 	ITEM.kinisgerOverride = true;
@@ -675,7 +679,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A Gothic helmet for use with the rest of a Knight's armor."
 	ITEM.requiredFactions = {"Holy Hierarchy"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/knighthelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/knight.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
@@ -710,7 +714,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "Elite blackened steel adorned with the colors of a noble household."
 	ITEM.requiredFactions = {"Holy Hierarchy"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/knighthelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/knight.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 
 	ITEM.conditionScale = 0.75 -- item degrades 1.5x faster with damage related condition loss
@@ -744,7 +748,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A burdensome scrap metal contraption to be fitted uncomfortably around one's skull. It has been painted with sigils supposedly meant to instill the wearer with power."
 	ITEM.excludedSubfactions = {"Clan Gore", "Clan Harald", "Clan Reaver", "Clan Crast", "Clan Grock"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/machinistplatehelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/machinist.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 
 	ITEM.conditionScale = 1 -- item degrades 1x faster with damage related condition loss
@@ -778,7 +782,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A bolted rusty steel plate helm and gasmask cowled under a leather hood. An exhaust pipe feeds the holy fumes of diesel into the wearer's lungs."
 	ITEM.excludedSubfactions = {"Clan Gore", "Clan Harald", "Clan Reaver", "Clan Crast", "Clan Grock"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/smogpriesthelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/smogpriest.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 
 	ITEM.conditionScale = 0.85 -- item degrades 1x faster with damage related condition loss
@@ -812,7 +816,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.headReplacement = "models/begotten/heads/greathelm_head.mdl";
 	ITEM.description = "An exquisitely smithed helmet, its design dating back further than the oldest records of the Glaze. Worn exclusively by powerful wanderers, this helmet is unable to be worn by factions. Fear he, who hath become Lord of the Wastes."
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/knighthelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/wastelord.png";
 	ITEM.requiredbeliefs = {"hauberk"};
 	ITEM.requiredFactions = {"Wanderer"};
 	ITEM.attributes = {"wastelord", "fear"};

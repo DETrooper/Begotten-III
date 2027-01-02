@@ -12,6 +12,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.requiredFaiths = {"Faith of the Dark"};
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/gothicplate.png";
 	ITEM.faction = "Children of Satan";
 
 	ITEM.conditionScale = 0 -- item degrades 1.5x faster with damage related condition loss
@@ -48,6 +49,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A terrifying Shagalaxian steel helm shaped in the image of the Father. It is imposing enough to make any man feel that they are in the presence of a God."
 	ITEM.requiredFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/warfighter.png";
 
 	ITEM.conditionScale = 0 -- item degrades 1.5x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;
@@ -82,6 +84,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.description = "A practical plated helm that has survived many battles. It is custom fitted to that of the Chosen Son Singar."
 	ITEM.requiredFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
+	ITEM.overlay = "begotten/newoverlay/helms/ridge.png";
 
 	ITEM.conditionScale = 0 -- item degrades 1.5x faster with damage related condition loss
 	ITEM.repairCostModifier = 0.5;

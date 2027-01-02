@@ -59,7 +59,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.requiredFaiths = {"Faith of the Dark"};
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/skullshield";
+	ITEM.overlay = "begotten/newoverlay/helms/skullshield.png";
 	ITEM.faction = "Children of Satan";
 
 	ITEM.conditionScale = 1.5 -- item degrades 1.5x faster with damage related condition loss
@@ -96,7 +96,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.requiredFaiths = {"Faith of the Dark"};
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/hellplatehelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/hellplate.png";
 	ITEM.faction = "Children of Satan";
 	ITEM.requiredbeliefs = {"hauberk"};
 
@@ -135,7 +135,7 @@ local ITEM = Clockwork.item:New("bodygroup_base")
 	ITEM.requiredFaiths = {"Faith of the Dark"};
 	ITEM.excludedFactions = {"Goreic Warrior"};
 	ITEM.useSound = "armor/plate_damage_02.wav";
-	ITEM.overlay = "begotten/zomboverlay/new/hellplatehelmet";
+	ITEM.overlay = "begotten/newoverlay/helms/hellplate.png";
 	ITEM.faction = "Children of Satan";
 
 	ITEM.conditionScale = 1.5 -- item degrades 1.5x faster with damage related condition loss

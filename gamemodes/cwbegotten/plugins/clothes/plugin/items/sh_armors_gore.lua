@@ -146,6 +146,7 @@ ITEM.weight = 2;
 ITEM.weightclass = "Light";
 ITEM.description = "A bear pelt commonly worn by Gore Berserkers, the most fearsome and fearless warriors of the Gores.";
 ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
+ITEM.overlay = "begotten/newoverlay/helms/beastjaw.png";
 ITEM.attributes = {"lifeleech", "rage"};
 ITEM.requiredFactions = {"Goreic Warrior"};
 ITEM.excludedSubfactions = {"Clan Grock", "Clan Crast", "Clan Shagalax", "Clan Harald", "Clan Reaver"};
@@ -307,7 +308,7 @@ ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
 ITEM.attributes = {"fear"};
 ITEM.requiredFactions = {"Goreic Warrior"};
 ITEM.excludedSubfactions = {"Clan Reaver", "Clan Harald", "Clan Gore", "Clan Shagalax", "Clan Crast"};
-ITEM.overlay = "begotten/zomboverlay/new/goreminotaur";
+ITEM.overlay = "begotten/newoverlay/helms/grockling.png";
 
 ITEM.effectiveLimbs = {
 	[HITGROUP_GENERIC] = true,
@@ -1226,7 +1227,7 @@ ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
 ITEM.attributes = {"godless"};
 ITEM.requiredFactions = {"Goreic Warrior"};
 ITEM.excludedSubfactions = {"Clan Reaver", "Clan Harald", "Clan Gore", "Clan Shagalax", "Clan Crast"};
-ITEM.overlay = "begotten/zomboverlay/new/goreminotaur";
+ITEM.overlay = "begotten/newoverlay/helms/grockling.png";
 
 ITEM.effectiveLimbs = {
 	[HITGROUP_HEAD] = true,
@@ -1287,7 +1288,7 @@ ITEM.useSound = "npc/combine_soldier/zipline_clothing2.wav";
 ITEM.attributes = {"godless", "iconoclast", "fear"};
 ITEM.requiredFactions = {"Goreic Warrior"};
 ITEM.excludedSubfactions = {"Clan Reaver", "Clan Harald", "Clan Gore", "Clan Shagalax", "Clan Crast"};
-ITEM.overlay = "begotten/zomboverlay/new/goreminotaur";
+ITEM.overlay = "begotten/newoverlay/helms/grockling.png";
 
 ITEM.effectiveLimbs = {
 	[HITGROUP_HEAD] = true,
