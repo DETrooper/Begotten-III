@@ -1,64 +1,58 @@
+local fallTrace = {mask = MASK_SOLID_BRUSHONLY, output = {}};
+
 function EFFECT:Init(data)
 	local cwWeather = cwWeather;
 	local emitter = cwWeather.Emitter2D;
 
 	if (emitter) then
 		if cwWeather.weather == "blizzard" then
-			for i = 1, 20 do
+			for i = 1, 30 do
 				local r = math.random(0, 1500);
 				local t = math.Rand(-math.pi, math.pi);
-				local pos = data:GetOrigin() + Vector(math.cos( t ) * r, math.sin( t ) * r, math.min(350, cwWeather.HeightMin or 350)) - Vector(400, 400, 0);
+				local pos = data:GetOrigin() + Vector(math.cos( t ) * r, math.sin( t ) * r, math.min(550, cwWeather.HeightMin or 550)) - Vector(400, 400, 0);
 				
 				if (cwWeather:IsOutside(pos)) then
 					local p = emitter:Add("simpleweather/snow", pos);
 
-					p:SetVelocity(Vector(200, 200, -400))
+					local velocity = Vector(200, 200, -400);
+					
+					fallTrace.start = pos;
+					fallTrace.endpos = pos + velocity * 4;
+					util.TraceLine(fallTrace);
+					
+					p:SetVelocity(velocity)
 					p:SetRoll(math.random(-360, 360))
-					p:SetDieTime(4)
+					p:SetDieTime(4 * fallTrace.output.Fraction)
 					p:SetStartAlpha(200)
+					p:SetEndAlpha(Lerp(fallTrace.output.Fraction, 200, p:GetEndAlpha()))
 					p:SetStartSize(1.25)
 					p:SetEndSize(1.25)
 					p:SetColor(200, 200, 200)
-					
-					p:SetCollide(true)
-					p:SetCollideCallback(function( p, pos, norm )
-						local trace = { }
-						trace.start = pos
-						trace.endpos = trace.start - norm
-						trace.filter = { }
-						local tr = util.TraceLine( trace )
-						
-						p:SetDieTime( 0 )
-					end)
 				end
 			end
 		else
-			for i = 1, 10 do
+			for i = 1, 15 do
 				local r = math.random(0, 1500);
 				local t = math.Rand(-math.pi, math.pi);
-				local pos = data:GetOrigin() + Vector(math.cos( t ) * r, math.sin( t ) * r, math.min(350, cwWeather.HeightMin or 350));
+				local pos = data:GetOrigin() + Vector(math.cos( t ) * r, math.sin( t ) * r, math.min(550, cwWeather.HeightMin or 550));
 				
 				if (cwWeather:IsOutside(pos)) then
 					local p = emitter:Add("simpleweather/snow", pos);
 					
-					p:SetVelocity(Vector(20 + math.random(-5, 5), 20 + math.random(-5, 5), -80))
+					local velocity = Vector(20 + math.random(-5, 5), 20 + math.random(-5, 5), -80);
+					
+					fallTrace.start = pos;
+					fallTrace.endpos = pos + velocity * 9;
+					util.TraceLine(fallTrace);
+					
+					p:SetVelocity(velocity)
 					p:SetRoll(math.random(-360, 360))
-					p:SetDieTime(6)
+					p:SetDieTime(9 * fallTrace.output.Fraction)
 					p:SetStartAlpha(200)
+					p:SetEndAlpha(Lerp(fallTrace.output.Fraction, 200, p:GetEndAlpha()))
 					p:SetStartSize(1)
 					p:SetEndSize(1)
 					p:SetColor(200, 200, 200)
-					
-					p:SetCollide(true)
-					p:SetCollideCallback(function( p, pos, norm )
-						local trace = { }
-						trace.start = pos
-						trace.endpos = trace.start - norm
-						trace.filter = { }
-						local tr = util.TraceLine( trace )
-						
-						p:SetDieTime( 0 )
-					end)
 				end
 			end
 		end

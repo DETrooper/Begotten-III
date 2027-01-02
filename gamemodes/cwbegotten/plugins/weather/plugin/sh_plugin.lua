@@ -228,16 +228,18 @@ if cwWeather.systemEnabled then
 		};
 	end
 	
+	local skyOffset = Vector(0, 0, 32768);
+	local skyTrace = {mask = MASK_SOLID, collisiongroup = COLLISION_GROUP_WEAPON, output = {}};
+	
 	function cwWeather:IsOutside(pos)
-		local trace = {}
-		trace.start = pos
-		trace.endpos = trace.start + Vector(0, 0, 32768)
-		trace.mask = MASK_SOLID
-		trace.collisiongroup = COLLISION_GROUP_WEAPON
-		local tr = util.TraceLine(trace)
+		skyTrace.start = pos;
+		skyTrace.endpos = pos + skyOffset;
+		util.TraceLine(skyTrace);
+		
+		local tr = skyTrace.output;
 
 		if CLIENT then
-			self.HeightMin = (tr.HitPos - trace.start):Length();
+			self.HeightMin = tr.HitPos:Distance(pos);
 		end
 
 		if tr.HitSky or tr.HitNoDraw then 

@@ -46,6 +46,7 @@ function cwWeather:Think()
 
 		if weatherTable then
 			local viewPos = EyePos();
+			local curTime = CurTime();
 			
 			if weatherTable.precipitation then
 				if !self.Emitter2D then
@@ -54,8 +55,12 @@ function cwWeather:Think()
 				
 				self.Emitter2D:SetPos(viewPos);
 			
-				drop:SetOrigin(viewPos);
-				util.Effect(weatherTable.precipitation, drop);
+				if !self.nextPrecipitation or self.nextPrecipitation <= curTime then
+					self.nextPrecipitation = curTime + 0.015;
+					
+					drop:SetOrigin(viewPos);
+					util.Effect(weatherTable.precipitation, drop);
+				end
 			else
 				if self.Emitter2D then
 					self.Emitter2D:Finish()
@@ -63,15 +68,11 @@ function cwWeather:Think()
 				end
 			end
 			
-			local outside = self:IsOutside(viewPos);
-		
 			if weatherTable.ambience then
-				local curTime = CurTime();
-				
 				if !self.nextWeatherAmbience or self.nextWeatherAmbience < curTime then
 					self.nextWeatherAmbience = curTime + math.random(5, 10);
 				
-					if outside then
+					if self:IsOutside(viewPos) then
 						Clockwork.Client:EmitSound(weatherTable.ambience[math.random(1, #weatherTable.ambience)] or "", 75, math.random(98, 102), 0.5);
 					else
 						if Clockwork.Client:InTower() then
@@ -84,6 +85,8 @@ function cwWeather:Think()
 			end
 			
 			if weatherTable.loopingAmbience then
+				local outside = self:IsOutside(viewPos);
+				
 				if !self.loopingAmbience then
 					self.loopingAmbience = CreateSound(Clockwork.Client, weatherTable.loopingAmbience);
 					
@@ -107,9 +110,12 @@ function cwWeather:Think()
 						self.loopingAmbience:ChangeVolume(0.25, 0.5);
 					end
 				end
-				
-				return;
+			elseif self.loopingAmbience then
+				self.loopingAmbience:FadeOut(2);
+				self.loopingAmbience = nil;
 			end
+			
+			return;
 		end
 	end
 	
@@ -169,7 +175,7 @@ function cwWeather:OverrideZoneFogDistance(zoneTable, fogStart, fogEnd)
 			local targetStart, targetEnd;
 			
 			if map == "rp_district21" then
-				if (!self:IsOutside(Clockwork.Client:GetPos()) and Clockwork.Client:InTower()) then
+				if (Clockwork.Client:InTower() and !self:IsOutside(Clockwork.Client:GetPos())) then
 					targetStart = (self.weatherTypes["normal"].fogStart or zoneTable.fogStart) * 1.5;
 					targetEnd = (self.weatherTypes["normal"].fogEnd or zoneTable.fogEnd) * 1.5;
 				end
